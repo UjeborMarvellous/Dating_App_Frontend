@@ -1,0 +1,38 @@
+{
+  "auth": {
+    "register": "Registrieren",
+    "login": "Anmelden",
+    "email": "Email",
+    "password": "Passwort",
+    "emailPlaceholder": "name@beispiel.de",
+    "agreePrefix": "Ich bin 18+ und stimme den",
+    "terms": "Nutzungsbedingungen",
+    "agreeSuffix": "zu.",
+    "welcomeBack": "Willkommen zurück",
+    "startJourney": "Reise beginnen",
+    "encrypted": "End-to-End Verschlüsselt",
+    "privacyFirst": "Privatsphäre steht an erster Stelle.",
+    "tagline": "Deep Dating",
+    "errors": {
+      "generic": "Ein Fehler ist aufgetreten.",
+      "invalidCredentials": "Email oder Passwort falsch.",
+      "emailInUse": "Diese Email wird bereits verwendet.",
+      "weakPassword": "Das Passwort ist zu schwach."
+    }
+  },
+  "nav": {
+    "home": "Entdecken",
+    "matches": "Matches",
+    "profile": "Profil"
+  },
+  "common": {
+    "language": "Sprache",
+    "german": "Deutsch",
+    "english": "English",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "back": "Zurück",
+    "next": "Nächster Schritt",
+    "loading": "Lädt…"
+  }
+}
