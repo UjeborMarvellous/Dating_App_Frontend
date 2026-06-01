@@ -5,9 +5,7 @@
     "email": "Email",
     "password": "Password",
     "emailPlaceholder": "name@example.com",
-    "agreePrefix": "I am 18+ and agree to the",
-    "terms": "Terms of Use",
-    "agreeSuffix": ".",
+    "agree": "I am 18+ and agree to the <terms>Terms of Use</terms>.",
     "welcomeBack": "Welcome back",
     "startJourney": "Begin the journey",
     "encrypted": "End-to-End Encrypted",
@@ -25,6 +23,490 @@
     "matches": "Matches",
     "profile": "Profile"
   },
+  "onboarding": {
+    "chapter": "Chapter {{number}}",
+    "next": "Next step",
+    "finish": "Begin the journey",
+    "multiSelectHint": "Multiple choice",
+    "maxSelect": "Choose up to {{count}}",
+    "location": {
+      "confirmed": "Confirmed: {{address}}",
+      "notFound": "Location not found. Please be more precise."
+    },
+    "number": {
+      "minAge": "Min. {{min}} years"
+    },
+    "switch": {
+      "on": "Activated",
+      "off": "Deactivated",
+      "onDesc": "You are visible to everyone",
+      "offDesc": "Classic search only"
+    },
+    "distance": {
+      "label": "Distance",
+      "unlimited": "Unlimited",
+      "value": "{{km}} km",
+      "wholeCountry": "All of Germany"
+    },
+    "age": {
+      "from": "From",
+      "to": "To",
+      "years": "years",
+      "hint": "Drag the sliders to set your preferred age range"
+    },
+    "questionBank": {
+      "sections": {
+        "welcome": { "title": "Welcome & basics", "description": "Let's start with who you are." },
+        "identity": { "title": "Identity & search", "description": "Who are you and who do you want to meet?" },
+        "location_pref": { "title": "Location & distance", "description": "Find connections near you." },
+        "attachment": { "title": "Attachment & needs", "description": "How you build deep connections." },
+        "values": { "title": "Values & dealbreakers", "description": "What matters most." },
+        "interests": { "title": "Interests & passions", "description": "What drives you." },
+        "communication": { "title": "Communication style", "description": "How you express yourself." },
+        "love_language": { "title": "About me", "description": "Closing thoughts for your profile." }
+      },
+      "name": { "text": "What's your name?", "placeholder": "Your name or nickname" },
+      "age": { "text": "How old are you?", "placeholder": "Pick your age" },
+      "gender": {
+        "text": "Your gender",
+        "options": { "man": "Man", "woman": "Woman", "diverse": "Diverse / Non-binary" }
+      },
+      "looking_for": {
+        "text": "I'm interested in...",
+        "options": { "man": "Men", "woman": "Women", "diverse": "Diverse / Non-binary people" }
+      },
+      "queer_mode": { "text": "Enable queer mode?" },
+      "age_range": { "text": "What age range are you looking for?" },
+      "loc_city": { "text": "Where do you live?", "placeholder": "Enter city or postal code" },
+      "loc_distance": { "text": "Maximum distance?" },
+      "a_safety": {
+        "text": "I feel safest in relationships when...",
+        "options": {
+          "communication": "I have constant communication and reassurance",
+          "space": "I have independence and my own space",
+          "both": "I have connection and autonomy in equal measure",
+          "phase": "It depends on the phase of the relationship"
+        }
+      },
+      "a_responsive": {
+        "text": "When your partner is busy or replies less...",
+        "options": {
+          "anxious": "I get anxious and need reassurance",
+          "independent": "I enjoy the breathing room",
+          "mixed": "I feel a mix — sometimes closeness, sometimes distance",
+          "secure": "I don't feel big emotional swings"
+        }
+      },
+      "a_frequency": {
+        "text": "Your ideal communication frequency with a new match...",
+        "options": {
+          "daily": "Daily, good morning/night messages",
+          "weekly": "A few times a week, but meaningful",
+          "flexible": "Flexible — quality over quantity",
+          "slow": "Slow, building trust step by step"
+        }
+      },
+      "a_conflict_res": {
+        "text": "For you, conflict resolution means...",
+        "options": {
+          "immediate": "Resolving immediately to restore closeness",
+          "space_first": "Taking space first, then talking rationally",
+          "middle_ground": "Finding middle ground through dialogue",
+          "avoid": "Avoiding confrontation when possible"
+        }
+      },
+      "v_priority": {
+        "text": "What matters most in a long-term partner?",
+        "options": {
+          "shared_values": "Shared values",
+          "eq": "Emotional intelligence",
+          "ambition": "Ambition/drive",
+          "kindness": "Kindness",
+          "humor": "Humor",
+          "loyalty": "Loyalty",
+          "independence": "Independence",
+          "growth": "Growth mindset"
+        }
+      },
+      "v_kids": {
+        "text": "Your stance on kids...",
+        "options": {
+          "yes": "Definitely want them",
+          "maybe": "Maybe, still unsure",
+          "unlikely": "Probably not",
+          "no": "Absolutely not",
+          "open": "Open and flexible"
+        }
+      },
+      "v_pol_rel": {
+        "text": "Politics and religion in relationships...",
+        "options": {
+          "match": "Must align closely",
+          "similar": "Should be similar but not identical",
+          "different": "Can differ as long as there's respect",
+          "not_important": "Not important to me",
+          "no_discuss": "I'd rather not discuss it"
+        }
+      },
+      "v_finance": {
+        "text": "Financial compatibility means...",
+        "options": {
+          "levels": "Similar income level",
+          "habits": "Similar values/habits matter more",
+          "spender": "One earns more, but spending is agreed on",
+          "independence": "Financial independence is important",
+          "unimportant": "Not that important"
+        }
+      },
+      "v_dealbreakers": {
+        "text": "What's an absolute dealbreaker for you?",
+        "options": {
+          "dishonesty": "Dishonesty",
+          "communication": "Poor communication",
+          "goals": "Different life goals",
+          "addiction": "Addiction issues",
+          "stagnation": "Stagnation/no growth",
+          "disrespect": "Disrespect",
+          "unavailable": "Emotional unavailability",
+          "none": "I'm open to working on most things"
+        }
+      },
+      "i_energy": {
+        "text": "What gives you energy in your free time?",
+        "options": {
+          "creative": "Creative (art, writing, music)",
+          "learning": "Learning (reading, documentaries, courses)",
+          "outdoor": "Outdoors (hiking, nature)",
+          "sport": "Sport (yoga, running, team)",
+          "gaming": "Gaming/digital",
+          "food": "Food/cooking",
+          "travel": "Travel/exploration",
+          "volunteer": "Volunteering",
+          "quiet": "Quiet time alone (meditation)",
+          "social": "Time with close friends",
+          "hobby": "Hobbies/collecting",
+          "wellness": "Fitness/wellness"
+        }
+      },
+      "i_depth": {
+        "text": "How deeply do you engage with your interests?",
+        "options": {
+          "casual": "Casual: enjoy it but not central",
+          "moderate": "Moderate: important, regular time investment",
+          "passionate": "Passionate: core of my identity",
+          "varies": "Varies by interest"
+        }
+      },
+      "i_sharing": {
+        "text": "When you're passionate about something...",
+        "options": {
+          "discuss": "I discuss the details with like-minded people",
+          "private": "I enjoy it privately or with one close person",
+          "selective": "I share it only with those who get it",
+          "doing": "I don't talk much, I just do it"
+        }
+      },
+      "i_learning": {
+        "text": "Learning new things...",
+        "options": {
+          "excited": "Excites me, I'm always learning",
+          "nice": "Nice but not essential",
+          "expert": "I'd rather master a few things",
+          "topic": "Depends on the topic"
+        }
+      },
+      "c_first_convo": {
+        "text": "Your ideal first conversation after a match...",
+        "options": {
+          "thoughtful": "Thoughtful, building depth slowly",
+          "fun": "Fun and light, banter",
+          "deep": "Deep questions right away",
+          "flexible": "Flexible, seeing what happens naturally"
+        }
+      },
+      "c_method": {
+        "text": "You prefer to communicate via...",
+        "options": {
+          "text": "Text (time to think)",
+          "phone": "Phone calls",
+          "video": "Video calls",
+          "mix": "A mix depending on the situation"
+        }
+      },
+      "c_quiet": {
+        "text": "When you don't feel like talking...",
+        "options": {
+          "explain": "I explain why I need quiet",
+          "understand": "I hope for understanding without words",
+          "anxious": "I get nervous if I don't reply",
+          "respect": "Others usually respect my quiet times"
+        }
+      },
+      "c_redflags": {
+        "text": "Red flags in chat...",
+        "options": {
+          "demand": "Demanding immediate replies",
+          "memes": "Only memes/emojis",
+          "mean": "Misunderstandings turn mean",
+          "ghosting": "Ghosting",
+          "lovebomb": "Love-bombing (too much too soon)",
+          "oneword": "One-word replies",
+          "ask": "Asks no questions back",
+          "grammar": "Corrects my grammar"
+        }
+      },
+      "ll_feel": {
+        "text": "How do you feel most loved?",
+        "options": {
+          "words": "Words of affirmation",
+          "touch": "Touch",
+          "time": "Quality time",
+          "acts": "Acts of service",
+          "gifts": "Gifts"
+        }
+      },
+      "bio": { "text": "Tell us a bit about yourself", "placeholder": "What makes you you? What are you looking for on Reveal?" }
+    }
+  },
+  "discovery": {
+    "recommendations": "Recommendations",
+    "title": "Discover",
+    "subtitle": "Quiet souls near you",
+    "topMatches": "Top Matches",
+    "all": "All",
+    "tipTitle": "Tip: Message first!",
+    "tipBody": "Chatting raises your Reveal level and unlocks your match's photos.",
+    "emptyTitle": "No profiles",
+    "emptyBody": "We couldn't find matching profiles nearby. Try adjusting your filters.",
+    "disableFilter": "Disable filter",
+    "card": {
+      "match": "{{percent}}% Match",
+      "lowEnergy": "Quiet mode",
+      "xp": "{{xp}} XP",
+      "continueChat": "Keep writing",
+      "startChat": "Chat",
+      "levels": {
+        "0": "Level 1: Blind",
+        "1": "Level 2: Outlines",
+        "2": "Level 3: Contours",
+        "3": "Level 4: Focus",
+        "4": "Level 5: Reveal"
+      }
+    },
+    "match": {
+      "toastTitle": "It's a match!",
+      "toastBody": "You and {{name}} both liked each other."
+    },
+    "actions": {
+      "like": "Like",
+      "pass": "Pass"
+    }
+  },
+  "profile": {
+    "title": "My Profile",
+    "ageYears": "{{age}} years old",
+    "ageHidden": "Age hidden",
+    "quietModeActive": "Quiet mode active",
+    "about": "About me",
+    "bioPlaceholder": "Tell us a bit about yourself...",
+    "bioEmpty": "Your story is waiting to be told.",
+    "quietMode": {
+      "title": "Quiet mode",
+      "on": "On a break",
+      "off": "Ready for matches"
+    },
+    "facts": {
+      "title": "Reveal Facts",
+      "comfortFood": "Comfort food",
+      "freeSunday": "Free Sunday",
+      "dreamTrip": "Dream trip",
+      "visibleFrom": "Visible from level {{level}}",
+      "empty": "Nothing entered yet"
+    },
+    "mechanics": {
+      "title": "How Reveal works",
+      "subtitle": "Levels & fair play",
+      "path": "The progression path",
+      "fairPlay": "Fair play code",
+      "steps": {
+        "1": { "title": "Icebreaker", "desc": "Photos & names are veiled. Focus on values & character. Text chat only.", "status": "Veiled" },
+        "2": { "title": "Deepening", "desc": "First outlines visible. Unlocked: voice messages 🎙️", "status": "Faint" },
+        "3": { "title": "Trust", "desc": "Contours grow clearer. Unlocked: deep questions 🧠", "status": "Visible" },
+        "4": { "title": "Connection", "desc": "Photos much clearer. Unlocked: challenges 🎮", "status": "Recognizable" },
+        "5": { "title": "The Reveal", "desc": "Full visibility & transparency. True connection without limits. ✨", "status": "Revealed" }
+      },
+      "rules": {
+        "respectTitle": "Respect & honesty",
+        "respectBody": "Reveal is a safe space. Ghosting or disrespect ends your journey here immediately.",
+        "activeTitle": "Active participation",
+        "activeBody": "Stay silent and you stay invisible. The level system only moves through real dialogue."
+      }
+    },
+    "imageCropper": {
+      "title": "Adjust profile photo",
+      "error": "Error cropping the image. Please try again."
+    },
+    "footer": "Version 1.1.0 (DE) • Reveal Deep Dating"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your experience",
+    "footer": "Version 1.1.0 • Reveal Inc.",
+    "account": "Account",
+    "help": "Help & contact",
+    "basicInfo": "Basic info",
+    "basicInfoDesc": "Name, age, location, email",
+    "essence": "Your essence",
+    "essenceDesc": "Values & preferences",
+    "feedback": "Send feedback",
+    "feedbackDesc": "Help us improve Reveal",
+    "logout": "Log out",
+    "deleteAccount": "Delete account permanently",
+    "personal": {
+      "title": "Basic info",
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "age": "Age",
+      "location": "Location",
+      "email": "Email",
+      "notProvided": "Not provided",
+      "notAvailable": "Not available"
+    },
+    "answers": {
+      "title": "Your answers",
+      "notAnswered": "Not answered yet",
+      "locationNotFound": "Location not found",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "delete": {
+      "title": "Are you sure?",
+      "body": "This will permanently delete your profile, all your messages and your XP. This step cannot be undone.",
+      "confirm": "Yes, delete permanently",
+      "recentLogin": "Security check: Please log in again and then try once more.",
+      "genericPrefix": "Error: ",
+      "genericFallback": "Account could not be deleted."
+    }
+  },
+  "chat": {
+    "secureChat": "Reveal Secure Chat",
+    "loadOlder": "Load older messages",
+    "level": "Level {{level}}",
+    "safetyOptions": "Safety options",
+    "status": {
+      "quietMode": "Quiet mode",
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "input": {
+      "placeholder": "Your message...",
+      "sending": "Sending...",
+      "processingAudio": "Processing audio..."
+    },
+    "recording": {
+      "cancel": "Cancel"
+    },
+    "tools": {
+      "title": "Dating Tools",
+      "voice": "Voice",
+      "deepQuestion": "Deep Question",
+      "challenge": "Challenge",
+      "voiceXp": "+10 XP",
+      "deepQuestionXp": "+20 XP",
+      "challengeXp": "+30 XP",
+      "voiceUpload": "Voice Upload",
+      "fallback": "Fallback"
+    },
+    "modal": {
+      "subtitle": "Choose wisely for more depth",
+      "loading": "Magic is happening...",
+      "proofImage": "Photo proof",
+      "proofAudio": "Voice proof",
+      "proofText": "Text answer"
+    },
+    "safety": {
+      "title": "Safety Check",
+      "body": "Feeling uncomfortable? You can cut the connection to this profile immediately.",
+      "report": "Report a problem",
+      "cancel": "Cancel",
+      "mailSubject": "Report: User ID {{id}}",
+      "mailBody": "Hello Reveal Team,\n\nI would like to report an incident (User ID: {{id}}).\n\nReason for the report:\n[Please describe here]\n\nNote: Since Reveal is end-to-end encrypted, the team has no access to my private chats. If this report concerns the chat content, I am attaching screenshots to this email as evidence."
+    },
+    "alerts": {
+      "voiceLevel": "Voice messages are only available from level 2.",
+      "deepQuestionLevel": "Deep Questions are only available from level 3.",
+      "challengeLevel": "Challenges are only available from level 4.",
+      "noMediaDevices": "Error: navigator.mediaDevices is not available. This often happens when the page is not served over a secure connection (HTTPS) or localhost. A file upload has been enabled as a fallback.",
+      "noMediaRecorder": "Your browser does not support MediaRecorder. Please use a current version of Chrome, Firefox or Safari (14.1+). A file upload has been enabled as a fallback.",
+      "noAudioData": "No audio data was recorded.",
+      "sendVoiceFailed": "Failed to send the voice message.",
+      "micError": "Microphone error: {{name}}\n{{message}}\nA file upload has been enabled as a fallback."
+    },
+    "audio": {
+      "label": "Audio",
+      "locked": "Locked",
+      "playing": "Playing",
+      "ready": "Ready"
+    },
+    "deepQuestion": {
+      "badge": "Deep Question",
+      "answer": "Answer",
+      "placeholder": "Your thoughts on this...",
+      "skip": "Skip",
+      "submit": "Answer"
+    },
+    "challenge": {
+      "badge": "Challenge",
+      "revealAfterVerify": "Revealed after confirmation",
+      "audioProofLocked": "Audio proof locked",
+      "proofTextLabel": "Proof text",
+      "revealing": "Revealing...",
+      "done": "Done! (+30 XP)",
+      "waitingPartner": "Waiting for partner...",
+      "answerPlaceholder": "Your answer...",
+      "uploadPhoto": "Upload photo",
+      "recordAudio": "Record audio",
+      "sendAnswer": "Send answer",
+      "uploadFile": "Upload file",
+      "processing": "Processing...",
+      "verify": "Confirm (+30 XP)",
+      "waitingVerification": "Waiting for verification..."
+    },
+    "unmatchedToast": "Match ended"
+  },
+  "detail": {
+    "soulmate": "{{percent}}% Soul connection",
+    "about": "About me",
+    "bioFallback": "A mysterious character is waiting to be discovered.",
+    "fillGaps": "Level {{level}} fills in the gaps",
+    "facts": "Reveal Facts",
+    "comfortFood": "Comfort food",
+    "sunday": "My Sunday",
+    "dreamTrip": "Dream trip",
+    "notProvided": "Not provided",
+    "unlockedAt": "Unlocked from level {{level}}",
+    "continueChat": "Keep writing",
+    "startChat": "Start a deep conversation"
+  },
+  "matches": {
+    "title": "Your connections",
+    "empty": "No conversations yet",
+    "writeSomething": "Write something...",
+    "preview": {
+      "voice": "Voice message",
+      "challenge": "Challenge",
+      "deepQuestion": "Deep Question"
+    }
+  },
+  "desktop": {
+    "title": "Mobile only",
+    "body": "Reveal is a mobile-only experience. Please open this app on your phone."
+  },
+  "tooltips": {
+    "location": "We use your location to calculate distance to potential matches. You control the radius in the next step.",
+    "socialBattery": "Quiet mode pauses your visibility. Others see that you need a break right now.",
+    "queerMode": "Queer mode broadens your suggestions across all genders, regardless of your \"looking for\" selection."
+  },
   "common": {
     "language": "Language",
     "german": "Deutsch",
@@ -34,5 +516,12 @@
     "back": "Back",
     "next": "Next step",
     "loading": "Loading…"
+  },
+  "pwa": {
+    "install": "Install",
+    "installDismiss": "Later",
+    "offline": "You're offline. Some features are limited.",
+    "updateAvailable": "New version available",
+    "reload": "Reload"
   }
 }

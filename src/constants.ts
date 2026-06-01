@@ -1,400 +1,372 @@
-import { UserProfile, ChatSession, OnboardingSection } from './types';
+import { OnboardingSection } from './types';
 
 export const INITIAL_POINTS = 50;
 export const UNLOCK_COST = 25;
 export const REVEAL_BUILD_ID = '0x536c65657079536861643077'; // Internal signature
 
-export const DEFAULT_ONBOARDING_ANSWERS = {
-  // Personality
+// Mirrors Backend/workers-api/src/lib/xp.ts (legacy parity values).
+// Local copy so the FE can show optimistic +XP animations before the server
+// xp envelope arrives. Do not change without product sign-off.
+export const XP_REWARDS = {
+  text: 10,
+  audio: 10,
+  image: 25,
+  deep_question_send: 0,
+  challenge_send: 0,
+  deep_question_answered: 30,
+  challenge_verified: 30,
+} as const;
+
+// Identity defaults intentionally empty (A11): user must actively pick.
+export const DEFAULT_ONBOARDING_ANSWERS: Record<string, any> = {
   p_new_situations: 'mixed',
   p_organization: 'flow',
   social_battery: 'varies',
   conflict: 'situational',
   helping: 'balanced',
 
-  // Identity
-  gender: 'man',
-  looking_for: ['woman'],
-  queer_mode: false,
+  looking_for: [],
 
-  // Attachment
   a_safety: 'both',
   a_responsive: 'secure',
   a_frequency: 'flexible',
   a_conflict_res: 'middle_ground',
-  
-  // Values
+
   v_priority: [],
   v_kids: 'open',
   v_pol_rel: 'similar',
   v_finance: 'habits',
   v_dealbreakers: [],
 
-  // Interests
   i_energy: [],
   i_depth: 'moderate',
   i_sharing: 'private',
   i_learning: 'topic',
 
-  // Communication
   c_first_convo: 'flexible',
   c_method: 'text',
   c_quiet: 'understand',
   c_redflags: [],
 
-  // Love Language
   ll_feel: 'words',
   age_range: { min: 18, max: 40 },
+  loc_distance: 50,
   fact_1: '',
   fact_2: '',
   fact_3: '',
-  bio: ''
+  bio: '',
 };
+
+// Onboarding step bank. `text`, `placeholder`, and option `label` fields contain
+// i18n keys (resolved at render time) so the question bank ships in DE + EN.
+const QB = 'onboarding.questionBank';
 
 export const ONBOARDING_STEPS: OnboardingSection[] = [
   {
     id: 'welcome',
-    title: 'Willkommen & Basics',
-    description: 'Fangen wir damit an, wer du bist.',
+    title: `${QB}.sections.welcome.title`,
+    description: `${QB}.sections.welcome.description`,
     questions: [
-      {
-        id: 'name',
-        text: 'Wie heißt du?',
-        type: 'text',
-        placeholder: 'Dein Name oder Spitzname'
-      },
-      {
-        id: 'age',
-        text: 'Wie alt bist du?',
-        type: 'number',
-        min: 18,
-        max: 99,
-        placeholder: '18-99'
-      }
-    ]
+      { id: 'name', text: `${QB}.name.text`, type: 'text', placeholder: `${QB}.name.placeholder` },
+      { id: 'age', text: `${QB}.age.text`, type: 'number', min: 18, max: 99, placeholder: `${QB}.age.placeholder` },
+    ],
   },
   {
     id: 'identity',
-    title: 'Identität & Suche',
-    description: 'Wer bist du und wen möchtest du treffen?',
+    title: `${QB}.sections.identity.title`,
+    description: `${QB}.sections.identity.description`,
     questions: [
       {
         id: 'gender',
-        text: 'Dein Geschlecht',
+        text: `${QB}.gender.text`,
         type: 'radio',
         options: [
-          { value: 'man', label: 'Mann' },
-          { value: 'woman', label: 'Frau' },
-          { value: 'diverse', label: 'Divers / Non-Binär' }
-        ]
+          { value: 'man', label: `${QB}.gender.options.man` },
+          { value: 'woman', label: `${QB}.gender.options.woman` },
+          { value: 'diverse', label: `${QB}.gender.options.diverse` },
+        ],
       },
       {
         id: 'looking_for',
-        text: 'Ich interessiere mich für...',
+        text: `${QB}.looking_for.text`,
         type: 'multiselect',
         options: [
-          { value: 'man', label: 'Männer' },
-          { value: 'woman', label: 'Frauen' },
-          { value: 'diverse', label: 'Diverse / Non-Binäre Personen' }
-        ]
+          { value: 'man', label: `${QB}.looking_for.options.man` },
+          { value: 'woman', label: `${QB}.looking_for.options.woman` },
+          { value: 'diverse', label: `${QB}.looking_for.options.diverse` },
+        ],
       },
-      {
-        id: 'queer_mode',
-        text: 'Queer-Modus aktivieren?',
-        type: 'switch'
-      },
-      {
-        id: 'age_range',
-        text: 'Welches Alter suchst du?',
-        type: 'range',
-        min: 18,
-        max: 99
-      }
-    ]
+      { id: 'queer_mode', text: `${QB}.queer_mode.text`, type: 'switch' },
+      { id: 'age_range', text: `${QB}.age_range.text`, type: 'range', min: 18, max: 99 },
+    ],
   },
   {
     id: 'location_pref',
-    title: 'Standort & Entfernung',
-    description: 'Verbindungen in deiner Nähe finden.',
+    title: `${QB}.sections.location_pref.title`,
+    description: `${QB}.sections.location_pref.description`,
     questions: [
-      {
-        id: 'loc_city',
-        text: 'Wo wohnst du?',
-        type: 'location',
-        placeholder: 'Stadt oder PLZ eingeben'
-      },
-      {
-        id: 'loc_distance',
-        text: 'Maximale Entfernung?',
-        type: 'range', // We will reuse range or create a specialized distance type
-        min: 0,
-        max: 500
-      }
-    ]
+      { id: 'loc_city', text: `${QB}.loc_city.text`, type: 'location', placeholder: `${QB}.loc_city.placeholder` },
+      { id: 'loc_distance', text: `${QB}.loc_distance.text`, type: 'range', min: 0, max: 500 },
+    ],
   },
   {
     id: 'attachment',
-    title: 'Bindung & Bedürfnisse',
-    description: 'Wie du tiefe Verbindungen aufbaust.',
+    title: `${QB}.sections.attachment.title`,
+    description: `${QB}.sections.attachment.description`,
     questions: [
       {
         id: 'a_safety',
-        text: 'In Beziehungen fühle ich mich am sichersten, wenn...',
+        text: `${QB}.a_safety.text`,
         type: 'radio',
         options: [
-          { value: 'communication', label: 'Ich ständige Kommunikation und Rückversicherung habe' },
-          { value: 'space', label: 'Ich Unabhängigkeit und meinen eigenen Raum habe' },
-          { value: 'both', label: 'Ich Verbindung und Autonomie gleichermaßen habe' },
-          { value: 'phase', label: 'Es hängt von der Phase der Beziehung ab' }
-        ]
+          { value: 'communication', label: `${QB}.a_safety.options.communication` },
+          { value: 'space', label: `${QB}.a_safety.options.space` },
+          { value: 'both', label: `${QB}.a_safety.options.both` },
+          { value: 'phase', label: `${QB}.a_safety.options.phase` },
+        ],
       },
       {
         id: 'a_responsive',
-        text: 'Wenn dein Partner beschäftigt ist oder weniger antwortet...',
+        text: `${QB}.a_responsive.text`,
         type: 'radio',
         options: [
-          { value: 'anxious', label: 'Werde ich unruhig und brauche Sicherheit' },
-          { value: 'independent', label: 'Genieße ich den Freiraum' },
-          { value: 'mixed', label: 'Fühle ich einen Mix – mal Nähe, mal Distanz' },
-          { value: 'secure', label: 'Spüre ich keine großen emotionalen Schwankungen' }
-        ]
+          { value: 'anxious', label: `${QB}.a_responsive.options.anxious` },
+          { value: 'independent', label: `${QB}.a_responsive.options.independent` },
+          { value: 'mixed', label: `${QB}.a_responsive.options.mixed` },
+          { value: 'secure', label: `${QB}.a_responsive.options.secure` },
+        ],
       },
       {
         id: 'a_frequency',
-        text: 'Deine ideale Kommunikationsfrequenz mit einem neuen Match...',
+        text: `${QB}.a_frequency.text`,
         type: 'radio',
         options: [
-          { value: 'daily', label: 'Täglich, Guten Morgen/Nacht Nachrichten' },
-          { value: 'weekly', label: 'Ein paar Mal die Woche, dafür bedeutungsvoll' },
-          { value: 'flexible', label: 'Flexibel – Qualität über Quantität' },
-          { value: 'slow', label: 'Langsam und schrittweise Vertrauen aufbauen' }
-        ]
+          { value: 'daily', label: `${QB}.a_frequency.options.daily` },
+          { value: 'weekly', label: `${QB}.a_frequency.options.weekly` },
+          { value: 'flexible', label: `${QB}.a_frequency.options.flexible` },
+          { value: 'slow', label: `${QB}.a_frequency.options.slow` },
+        ],
       },
       {
         id: 'a_conflict_res',
-        text: 'Konfliktlösung bedeutet für dich...',
+        text: `${QB}.a_conflict_res.text`,
         type: 'radio',
         options: [
-          { value: 'immediate', label: 'Sofort klären, um Nähe wiederherzustellen' },
-          { value: 'space_first', label: 'Erst Abstand nehmen, dann rational reden' },
-          { value: 'middle_ground', label: 'Einen Mittelweg durch Dialog finden' },
-          { value: 'avoid', label: 'Konfrontation vermeiden wenn möglich' }
-        ]
-      }
-    ]
+          { value: 'immediate', label: `${QB}.a_conflict_res.options.immediate` },
+          { value: 'space_first', label: `${QB}.a_conflict_res.options.space_first` },
+          { value: 'middle_ground', label: `${QB}.a_conflict_res.options.middle_ground` },
+          { value: 'avoid', label: `${QB}.a_conflict_res.options.avoid` },
+        ],
+      },
+    ],
   },
   {
     id: 'values',
-    title: 'Werte & No-Gos',
-    description: 'Was am wichtigsten ist.',
+    title: `${QB}.sections.values.title`,
+    description: `${QB}.sections.values.description`,
     questions: [
       {
         id: 'v_priority',
-        text: 'Was ist dir bei einem Langzeitpartner am wichtigsten?',
+        text: `${QB}.v_priority.text`,
         type: 'multiselect',
         maxSelect: 3,
         options: [
-          { value: 'shared_values', label: 'Gemeinsame Werte' },
-          { value: 'eq', label: 'Emotionale Intelligenz' },
-          { value: 'ambition', label: 'Ehrgeiz/Antrieb' },
-          { value: 'kindness', label: 'Freundlichkeit' },
-          { value: 'humor', label: 'Humor' },
-          { value: 'loyalty', label: 'Loyalität' },
-          { value: 'independence', label: 'Unabhängigkeit' },
-          { value: 'growth', label: 'Wachstums-Mindset' }
-        ]
+          { value: 'shared_values', label: `${QB}.v_priority.options.shared_values` },
+          { value: 'eq', label: `${QB}.v_priority.options.eq` },
+          { value: 'ambition', label: `${QB}.v_priority.options.ambition` },
+          { value: 'kindness', label: `${QB}.v_priority.options.kindness` },
+          { value: 'humor', label: `${QB}.v_priority.options.humor` },
+          { value: 'loyalty', label: `${QB}.v_priority.options.loyalty` },
+          { value: 'independence', label: `${QB}.v_priority.options.independence` },
+          { value: 'growth', label: `${QB}.v_priority.options.growth` },
+        ],
       },
       {
         id: 'v_kids',
-        text: 'Deine Haltung zu Kindern...',
+        text: `${QB}.v_kids.text`,
         type: 'radio',
         options: [
-          { value: 'yes', label: 'Möchte ich definitiv' },
-          { value: 'maybe', label: 'Vielleicht, bin noch unsicher' },
-          { value: 'unlikely', label: 'Wahrscheinlich nicht' },
-          { value: 'no', label: 'Auf keinen Fall' },
-          { value: 'open', label: 'Offen und flexibel' }
-        ]
+          { value: 'yes', label: `${QB}.v_kids.options.yes` },
+          { value: 'maybe', label: `${QB}.v_kids.options.maybe` },
+          { value: 'unlikely', label: `${QB}.v_kids.options.unlikely` },
+          { value: 'no', label: `${QB}.v_kids.options.no` },
+          { value: 'open', label: `${QB}.v_kids.options.open` },
+        ],
       },
       {
         id: 'v_pol_rel',
-        text: 'Politik und Religion in Beziehungen...',
+        text: `${QB}.v_pol_rel.text`,
         type: 'radio',
         options: [
-          { value: 'match', label: 'Müssen eng übereinstimmen' },
-          { value: 'similar', label: 'Sollten ähnlich sein, aber nicht identisch' },
-          { value: 'different', label: 'Können abweichen, wenn Respekt da ist' },
-          { value: 'not_important', label: 'Nicht wichtig für mich' },
-          { value: 'no_discuss', label: 'Diskutiere ich lieber nicht' }
-        ]
+          { value: 'match', label: `${QB}.v_pol_rel.options.match` },
+          { value: 'similar', label: `${QB}.v_pol_rel.options.similar` },
+          { value: 'different', label: `${QB}.v_pol_rel.options.different` },
+          { value: 'not_important', label: `${QB}.v_pol_rel.options.not_important` },
+          { value: 'no_discuss', label: `${QB}.v_pol_rel.options.no_discuss` },
+        ],
       },
       {
         id: 'v_finance',
-        text: 'Finanzielle Kompatibilität bedeutet...',
+        text: `${QB}.v_finance.text`,
         type: 'radio',
         options: [
-          { value: 'levels', label: 'Ähnliches Einkommensniveau' },
-          { value: 'habits', label: 'Ähnliche Werte/Gewohnheiten sind wichtiger' },
-          { value: 'spender', label: 'Einer verdient mehr, aber Ausgaben sind abgesprochen' },
-          { value: 'independence', label: 'Finanzielle Unabhängigkeit ist wichtig' },
-          { value: 'unimportant', label: 'Nicht so wichtig' }
-        ]
+          { value: 'levels', label: `${QB}.v_finance.options.levels` },
+          { value: 'habits', label: `${QB}.v_finance.options.habits` },
+          { value: 'spender', label: `${QB}.v_finance.options.spender` },
+          { value: 'independence', label: `${QB}.v_finance.options.independence` },
+          { value: 'unimportant', label: `${QB}.v_finance.options.unimportant` },
+        ],
       },
       {
         id: 'v_dealbreakers',
-        text: 'Was ist ein absolutes No-Go für dich?',
+        text: `${QB}.v_dealbreakers.text`,
         type: 'multiselect',
         options: [
-          { value: 'dishonesty', label: 'Unehrlichkeit' },
-          { value: 'communication', label: 'Schlechte Kommunikation' },
-          { value: 'goals', label: 'Unterschiedliche Lebensziele' },
-          { value: 'addiction', label: 'Suchtprobleme' },
-          { value: 'stagnation', label: 'Stillstand/Kein Wachstum' },
-          { value: 'disrespect', label: 'Respektlosigkeit' },
-          { value: 'unavailable', label: 'Emotionale Unerreichbarkeit' },
-          { value: 'none', label: 'Ich bin offen, an den meisten Dingen zu arbeiten' }
-        ]
-      }
-    ]
+          { value: 'dishonesty', label: `${QB}.v_dealbreakers.options.dishonesty` },
+          { value: 'communication', label: `${QB}.v_dealbreakers.options.communication` },
+          { value: 'goals', label: `${QB}.v_dealbreakers.options.goals` },
+          { value: 'addiction', label: `${QB}.v_dealbreakers.options.addiction` },
+          { value: 'stagnation', label: `${QB}.v_dealbreakers.options.stagnation` },
+          { value: 'disrespect', label: `${QB}.v_dealbreakers.options.disrespect` },
+          { value: 'unavailable', label: `${QB}.v_dealbreakers.options.unavailable` },
+          { value: 'none', label: `${QB}.v_dealbreakers.options.none` },
+        ],
+      },
+    ],
   },
   {
     id: 'interests',
-    title: 'Interessen & Leidenschaften',
-    description: 'Was dich antreibt.',
+    title: `${QB}.sections.interests.title`,
+    description: `${QB}.sections.interests.description`,
     questions: [
       {
         id: 'i_energy',
-        text: 'Was gibt dir in deiner Freizeit Energie?',
+        text: `${QB}.i_energy.text`,
         type: 'multiselect',
         maxSelect: 3,
         options: [
-          { value: 'creative', label: 'Kreatives (Kunst, Schreiben, Musik)' },
-          { value: 'learning', label: 'Lernen (Lesen, Dokus, Kurse)' },
-          { value: 'outdoor', label: 'Draußen (Wandern, Natur)' },
-          { value: 'sport', label: 'Sport (Yoga, Laufen, Team)' },
-          { value: 'gaming', label: 'Gaming/Digitales' },
-          { value: 'food', label: 'Essen/Kochen' },
-          { value: 'travel', label: 'Reisen/Entdecken' },
-          { value: 'volunteer', label: 'Ehrenamt' },
-          { value: 'quiet', label: 'Stille Zeit allein (Meditation)' },
-          { value: 'social', label: 'Zeit mit engen Freunden' },
-          { value: 'hobby', label: 'Hobbys/Sammeln' },
-          { value: 'wellness', label: 'Fitness/Wellness' }
-        ]
+          { value: 'creative', label: `${QB}.i_energy.options.creative` },
+          { value: 'learning', label: `${QB}.i_energy.options.learning` },
+          { value: 'outdoor', label: `${QB}.i_energy.options.outdoor` },
+          { value: 'sport', label: `${QB}.i_energy.options.sport` },
+          { value: 'gaming', label: `${QB}.i_energy.options.gaming` },
+          { value: 'food', label: `${QB}.i_energy.options.food` },
+          { value: 'travel', label: `${QB}.i_energy.options.travel` },
+          { value: 'volunteer', label: `${QB}.i_energy.options.volunteer` },
+          { value: 'quiet', label: `${QB}.i_energy.options.quiet` },
+          { value: 'social', label: `${QB}.i_energy.options.social` },
+          { value: 'hobby', label: `${QB}.i_energy.options.hobby` },
+          { value: 'wellness', label: `${QB}.i_energy.options.wellness` },
+        ],
       },
       {
         id: 'i_depth',
-        text: 'Wie intensiv beschäftigst du dich mit Interessen?',
+        text: `${QB}.i_depth.text`,
         type: 'radio',
         options: [
-          { value: 'casual', label: 'Locker: Genieße es, aber nicht zentral' },
-          { value: 'moderate', label: 'Moderat: Wichtig, regelmäßige Zeitinvestition' },
-          { value: 'passionate', label: 'Leidenschaftlich: Kern meiner Identität' },
-          { value: 'varies', label: 'Variiert je nach Interesse' }
-        ]
+          { value: 'casual', label: `${QB}.i_depth.options.casual` },
+          { value: 'moderate', label: `${QB}.i_depth.options.moderate` },
+          { value: 'passionate', label: `${QB}.i_depth.options.passionate` },
+          { value: 'varies', label: `${QB}.i_depth.options.varies` },
+        ],
       },
       {
         id: 'i_sharing',
-        text: 'Wenn du für etwas brennst...',
+        text: `${QB}.i_sharing.text`,
         type: 'radio',
         options: [
-          { value: 'discuss', label: 'Diskutiere ich Details mit Gleichgesinnten' },
-          { value: 'private', label: 'Genieße ich es privat oder mit einer engen Person' },
-          { value: 'selective', label: 'Teile ich es nur mit denen, die es verstehen' },
-          { value: 'doing', label: 'Rede ich nicht viel, mache es einfach' }
-        ]
+          { value: 'discuss', label: `${QB}.i_sharing.options.discuss` },
+          { value: 'private', label: `${QB}.i_sharing.options.private` },
+          { value: 'selective', label: `${QB}.i_sharing.options.selective` },
+          { value: 'doing', label: `${QB}.i_sharing.options.doing` },
+        ],
       },
       {
         id: 'i_learning',
-        text: 'Neues lernen...',
+        text: `${QB}.i_learning.text`,
         type: 'radio',
         options: [
-          { value: 'excited', label: 'Begeistert mich, lerne immer' },
-          { value: 'nice', label: 'Nett, aber nicht essentiell' },
-          { value: 'expert', label: 'Lieber Experte in wenigen Dingen' },
-          { value: 'topic', label: 'Kommt auf das Thema an' }
-        ]
-      }
-    ]
+          { value: 'excited', label: `${QB}.i_learning.options.excited` },
+          { value: 'nice', label: `${QB}.i_learning.options.nice` },
+          { value: 'expert', label: `${QB}.i_learning.options.expert` },
+          { value: 'topic', label: `${QB}.i_learning.options.topic` },
+        ],
+      },
+    ],
   },
   {
     id: 'communication',
-    title: 'Kommunikationsstil',
-    description: 'Wie du dich ausdrückst.',
+    title: `${QB}.sections.communication.title`,
+    description: `${QB}.sections.communication.description`,
     questions: [
       {
         id: 'c_first_convo',
-        text: 'Dein ideales erstes Gespräch nach einem Match...',
+        text: `${QB}.c_first_convo.text`,
         type: 'radio',
         options: [
-          { value: 'thoughtful', label: 'Nachdenklich, Tiefe langsam steigern' },
-          { value: 'fun', label: 'Spaßig und leicht, Geplänkel' },
-          { value: 'deep', label: 'Sofort tiefe Fragen stellen' },
-          { value: 'flexible', label: 'Flexibel, sehen was natürlich passiert' }
-        ]
+          { value: 'thoughtful', label: `${QB}.c_first_convo.options.thoughtful` },
+          { value: 'fun', label: `${QB}.c_first_convo.options.fun` },
+          { value: 'deep', label: `${QB}.c_first_convo.options.deep` },
+          { value: 'flexible', label: `${QB}.c_first_convo.options.flexible` },
+        ],
       },
       {
         id: 'c_method',
-        text: 'Du bevorzugst Kommunikation via...',
+        text: `${QB}.c_method.text`,
         type: 'radio',
         options: [
-          { value: 'text', label: 'Text (Zeit zum Nachdenken)' },
-          { value: 'phone', label: 'Telefonate' },
-          { value: 'video', label: 'Videoanrufe' },
-          { value: 'mix', label: 'Ein Mix je nach Situation' }
-        ]
+          { value: 'text', label: `${QB}.c_method.options.text` },
+          { value: 'phone', label: `${QB}.c_method.options.phone` },
+          { value: 'video', label: `${QB}.c_method.options.video` },
+          { value: 'mix', label: `${QB}.c_method.options.mix` },
+        ],
       },
       {
         id: 'c_quiet',
-        text: 'Wenn dir nicht nach Reden ist...',
+        text: `${QB}.c_quiet.text`,
         type: 'radio',
         options: [
-          { value: 'explain', label: 'Erkläre ich, warum ich Ruhe brauche' },
-          { value: 'understand', label: 'Hoffe ich auf Verständnis ohne Worte' },
-          { value: 'anxious', label: 'Werde ich nervös, wenn ich nicht antworte' },
-          { value: 'respect', label: 'Respektieren andere meist meine Ruhephasen' }
-        ]
+          { value: 'explain', label: `${QB}.c_quiet.options.explain` },
+          { value: 'understand', label: `${QB}.c_quiet.options.understand` },
+          { value: 'anxious', label: `${QB}.c_quiet.options.anxious` },
+          { value: 'respect', label: `${QB}.c_quiet.options.respect` },
+        ],
       },
       {
         id: 'c_redflags',
-        text: 'Red Flags im Chat...',
+        text: `${QB}.c_redflags.text`,
         type: 'multiselect',
         options: [
-          { value: 'demand', label: 'Sofortige Antworten fordern' },
-          { value: 'memes', label: 'Nur Memes/Emojis' },
-          { value: 'mean', label: 'Missverständnisse werden gemein' },
-          { value: 'ghosting', label: 'Ghosting' },
-          { value: 'lovebomb', label: 'Love-Bombing (zu schnell zu viel)' },
-          { value: 'oneword', label: 'Ein-Wort-Antworten' },
-          { value: 'ask', label: 'Stellt keine Gegenfragen' },
-          { value: 'grammar', label: 'Korrigiert meine Grammatik' }
-        ]
-      }
-    ]
+          { value: 'demand', label: `${QB}.c_redflags.options.demand` },
+          { value: 'memes', label: `${QB}.c_redflags.options.memes` },
+          { value: 'mean', label: `${QB}.c_redflags.options.mean` },
+          { value: 'ghosting', label: `${QB}.c_redflags.options.ghosting` },
+          { value: 'lovebomb', label: `${QB}.c_redflags.options.lovebomb` },
+          { value: 'oneword', label: `${QB}.c_redflags.options.oneword` },
+          { value: 'ask', label: `${QB}.c_redflags.options.ask` },
+          { value: 'grammar', label: `${QB}.c_redflags.options.grammar` },
+        ],
+      },
+    ],
   },
   {
     id: 'love_language',
-    title: 'Über mich',
-    description: 'Abschließende Gedanken für dein Profil.',
+    title: `${QB}.sections.love_language.title`,
+    description: `${QB}.sections.love_language.description`,
     questions: [
       {
         id: 'll_feel',
-        text: 'Wie fühlst du dich am meisten geliebt?',
+        text: `${QB}.ll_feel.text`,
         type: 'radio',
         options: [
-          { value: 'words', label: 'Worte der Anerkennung' },
-          { value: 'touch', label: 'Berührung' },
-          { value: 'time', label: 'Qualitätszeit' },
-          { value: 'acts', label: 'Hilfsbereitschaft' },
-          { value: 'gifts', label: 'Geschenke' }
-        ]
+          { value: 'words', label: `${QB}.ll_feel.options.words` },
+          { value: 'touch', label: `${QB}.ll_feel.options.touch` },
+          { value: 'time', label: `${QB}.ll_feel.options.time` },
+          { value: 'acts', label: `${QB}.ll_feel.options.acts` },
+          { value: 'gifts', label: `${QB}.ll_feel.options.gifts` },
+        ],
       },
-      {
-        id: 'bio',
-        text: 'Erzähle kurz etwas über dich',
-        type: 'textarea',
-        placeholder: 'Was macht dich aus? Was suchst du bei Reveal?'
-      }
-    ]
-  }
+      { id: 'bio', text: `${QB}.bio.text`, type: 'textarea', placeholder: `${QB}.bio.placeholder` },
+    ],
+  },
 ];

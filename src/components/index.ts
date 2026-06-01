@@ -15,3 +15,5 @@ export * from './Modal/Modal';
 export * from './Toast/Toast';
 export * from './Spinner/Spinner';
 export * from './LanguageChooser/LanguageChooser';
+export * from './InstallPrompt/InstallPrompt';
+export * from './OfflineBanner/OfflineBanner';

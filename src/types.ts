@@ -32,6 +32,7 @@ export interface UserProfile {
   onboardingAnswers?: Record<string, any>;
   isLowEnergyMode?: boolean;
   lastSeen?: number; // Timestamp of last activity
+  matchId?: string; // Server match UUID (only set for matched partners)
 }
 
 export interface UserRelationship {

@@ -5,9 +5,7 @@
     "email": "Email",
     "password": "Passwort",
     "emailPlaceholder": "name@beispiel.de",
-    "agreePrefix": "Ich bin 18+ und stimme den",
-    "terms": "Nutzungsbedingungen",
-    "agreeSuffix": "zu.",
+    "agree": "Ich bin 18+ und stimme den <terms>Nutzungsbedingungen</terms> zu.",
     "welcomeBack": "Willkommen zurück",
     "startJourney": "Reise beginnen",
     "encrypted": "End-to-End Verschlüsselt",
@@ -25,6 +23,490 @@
     "matches": "Matches",
     "profile": "Profil"
   },
+  "onboarding": {
+    "chapter": "Kapitel {{number}}",
+    "next": "Nächster Schritt",
+    "finish": "Reise beginnen",
+    "multiSelectHint": "Mehrfachauswahl",
+    "maxSelect": "Max. {{count}} wählen",
+    "location": {
+      "confirmed": "Bestätigt: {{address}}",
+      "notFound": "Ort nicht gefunden. Bitte präziser eingeben."
+    },
+    "number": {
+      "minAge": "Min. {{min}} Jahre"
+    },
+    "switch": {
+      "on": "Aktiviert",
+      "off": "Deaktiviert",
+      "onDesc": "Du bist für alle sichtbar",
+      "offDesc": "Nur klassische Suche"
+    },
+    "distance": {
+      "label": "Entfernung",
+      "unlimited": "Unbegrenzt",
+      "value": "{{km}} km",
+      "wholeCountry": "Ganz Deutschland"
+    },
+    "age": {
+      "from": "Von",
+      "to": "Bis",
+      "years": "Jahre",
+      "hint": "Zieh an den Reglern, um dein Wunschalter einzustellen"
+    },
+    "questionBank": {
+      "sections": {
+        "welcome": { "title": "Willkommen & Basics", "description": "Fangen wir damit an, wer du bist." },
+        "identity": { "title": "Identität & Suche", "description": "Wer bist du und wen möchtest du treffen?" },
+        "location_pref": { "title": "Standort & Entfernung", "description": "Verbindungen in deiner Nähe finden." },
+        "attachment": { "title": "Bindung & Bedürfnisse", "description": "Wie du tiefe Verbindungen aufbaust." },
+        "values": { "title": "Werte & No-Gos", "description": "Was am wichtigsten ist." },
+        "interests": { "title": "Interessen & Leidenschaften", "description": "Was dich antreibt." },
+        "communication": { "title": "Kommunikationsstil", "description": "Wie du dich ausdrückst." },
+        "love_language": { "title": "Über mich", "description": "Abschließende Gedanken für dein Profil." }
+      },
+      "name": { "text": "Wie heißt du?", "placeholder": "Dein Name oder Spitzname" },
+      "age": { "text": "Wie alt bist du?", "placeholder": "Wähle dein Alter" },
+      "gender": {
+        "text": "Dein Geschlecht",
+        "options": { "man": "Mann", "woman": "Frau", "diverse": "Divers / Non-Binär" }
+      },
+      "looking_for": {
+        "text": "Ich interessiere mich für...",
+        "options": { "man": "Männer", "woman": "Frauen", "diverse": "Diverse / Non-Binäre Personen" }
+      },
+      "queer_mode": { "text": "Queer-Modus aktivieren?" },
+      "age_range": { "text": "Welches Alter suchst du?" },
+      "loc_city": { "text": "Wo wohnst du?", "placeholder": "Stadt oder PLZ eingeben" },
+      "loc_distance": { "text": "Maximale Entfernung?" },
+      "a_safety": {
+        "text": "In Beziehungen fühle ich mich am sichersten, wenn...",
+        "options": {
+          "communication": "Ich ständige Kommunikation und Rückversicherung habe",
+          "space": "Ich Unabhängigkeit und meinen eigenen Raum habe",
+          "both": "Ich Verbindung und Autonomie gleichermaßen habe",
+          "phase": "Es hängt von der Phase der Beziehung ab"
+        }
+      },
+      "a_responsive": {
+        "text": "Wenn dein Partner beschäftigt ist oder weniger antwortet...",
+        "options": {
+          "anxious": "Werde ich unruhig und brauche Sicherheit",
+          "independent": "Genieße ich den Freiraum",
+          "mixed": "Fühle ich einen Mix – mal Nähe, mal Distanz",
+          "secure": "Spüre ich keine großen emotionalen Schwankungen"
+        }
+      },
+      "a_frequency": {
+        "text": "Deine ideale Kommunikationsfrequenz mit einem neuen Match...",
+        "options": {
+          "daily": "Täglich, Guten Morgen/Nacht Nachrichten",
+          "weekly": "Ein paar Mal die Woche, dafür bedeutungsvoll",
+          "flexible": "Flexibel – Qualität über Quantität",
+          "slow": "Langsam und schrittweise Vertrauen aufbauen"
+        }
+      },
+      "a_conflict_res": {
+        "text": "Konfliktlösung bedeutet für dich...",
+        "options": {
+          "immediate": "Sofort klären, um Nähe wiederherzustellen",
+          "space_first": "Erst Abstand nehmen, dann rational reden",
+          "middle_ground": "Einen Mittelweg durch Dialog finden",
+          "avoid": "Konfrontation vermeiden wenn möglich"
+        }
+      },
+      "v_priority": {
+        "text": "Was ist dir bei einem Langzeitpartner am wichtigsten?",
+        "options": {
+          "shared_values": "Gemeinsame Werte",
+          "eq": "Emotionale Intelligenz",
+          "ambition": "Ehrgeiz/Antrieb",
+          "kindness": "Freundlichkeit",
+          "humor": "Humor",
+          "loyalty": "Loyalität",
+          "independence": "Unabhängigkeit",
+          "growth": "Wachstums-Mindset"
+        }
+      },
+      "v_kids": {
+        "text": "Deine Haltung zu Kindern...",
+        "options": {
+          "yes": "Möchte ich definitiv",
+          "maybe": "Vielleicht, bin noch unsicher",
+          "unlikely": "Wahrscheinlich nicht",
+          "no": "Auf keinen Fall",
+          "open": "Offen und flexibel"
+        }
+      },
+      "v_pol_rel": {
+        "text": "Politik und Religion in Beziehungen...",
+        "options": {
+          "match": "Müssen eng übereinstimmen",
+          "similar": "Sollten ähnlich sein, aber nicht identisch",
+          "different": "Können abweichen, wenn Respekt da ist",
+          "not_important": "Nicht wichtig für mich",
+          "no_discuss": "Diskutiere ich lieber nicht"
+        }
+      },
+      "v_finance": {
+        "text": "Finanzielle Kompatibilität bedeutet...",
+        "options": {
+          "levels": "Ähnliches Einkommensniveau",
+          "habits": "Ähnliche Werte/Gewohnheiten sind wichtiger",
+          "spender": "Einer verdient mehr, aber Ausgaben sind abgesprochen",
+          "independence": "Finanzielle Unabhängigkeit ist wichtig",
+          "unimportant": "Nicht so wichtig"
+        }
+      },
+      "v_dealbreakers": {
+        "text": "Was ist ein absolutes No-Go für dich?",
+        "options": {
+          "dishonesty": "Unehrlichkeit",
+          "communication": "Schlechte Kommunikation",
+          "goals": "Unterschiedliche Lebensziele",
+          "addiction": "Suchtprobleme",
+          "stagnation": "Stillstand/Kein Wachstum",
+          "disrespect": "Respektlosigkeit",
+          "unavailable": "Emotionale Unerreichbarkeit",
+          "none": "Ich bin offen, an den meisten Dingen zu arbeiten"
+        }
+      },
+      "i_energy": {
+        "text": "Was gibt dir in deiner Freizeit Energie?",
+        "options": {
+          "creative": "Kreatives (Kunst, Schreiben, Musik)",
+          "learning": "Lernen (Lesen, Dokus, Kurse)",
+          "outdoor": "Draußen (Wandern, Natur)",
+          "sport": "Sport (Yoga, Laufen, Team)",
+          "gaming": "Gaming/Digitales",
+          "food": "Essen/Kochen",
+          "travel": "Reisen/Entdecken",
+          "volunteer": "Ehrenamt",
+          "quiet": "Stille Zeit allein (Meditation)",
+          "social": "Zeit mit engen Freunden",
+          "hobby": "Hobbys/Sammeln",
+          "wellness": "Fitness/Wellness"
+        }
+      },
+      "i_depth": {
+        "text": "Wie intensiv beschäftigst du dich mit Interessen?",
+        "options": {
+          "casual": "Locker: Genieße es, aber nicht zentral",
+          "moderate": "Moderat: Wichtig, regelmäßige Zeitinvestition",
+          "passionate": "Leidenschaftlich: Kern meiner Identität",
+          "varies": "Variiert je nach Interesse"
+        }
+      },
+      "i_sharing": {
+        "text": "Wenn du für etwas brennst...",
+        "options": {
+          "discuss": "Diskutiere ich Details mit Gleichgesinnten",
+          "private": "Genieße ich es privat oder mit einer engen Person",
+          "selective": "Teile ich es nur mit denen, die es verstehen",
+          "doing": "Rede ich nicht viel, mache es einfach"
+        }
+      },
+      "i_learning": {
+        "text": "Neues lernen...",
+        "options": {
+          "excited": "Begeistert mich, lerne immer",
+          "nice": "Nett, aber nicht essentiell",
+          "expert": "Lieber Experte in wenigen Dingen",
+          "topic": "Kommt auf das Thema an"
+        }
+      },
+      "c_first_convo": {
+        "text": "Dein ideales erstes Gespräch nach einem Match...",
+        "options": {
+          "thoughtful": "Nachdenklich, Tiefe langsam steigern",
+          "fun": "Spaßig und leicht, Geplänkel",
+          "deep": "Sofort tiefe Fragen stellen",
+          "flexible": "Flexibel, sehen was natürlich passiert"
+        }
+      },
+      "c_method": {
+        "text": "Du bevorzugst Kommunikation via...",
+        "options": {
+          "text": "Text (Zeit zum Nachdenken)",
+          "phone": "Telefonate",
+          "video": "Videoanrufe",
+          "mix": "Ein Mix je nach Situation"
+        }
+      },
+      "c_quiet": {
+        "text": "Wenn dir nicht nach Reden ist...",
+        "options": {
+          "explain": "Erkläre ich, warum ich Ruhe brauche",
+          "understand": "Hoffe ich auf Verständnis ohne Worte",
+          "anxious": "Werde ich nervös, wenn ich nicht antworte",
+          "respect": "Respektieren andere meist meine Ruhephasen"
+        }
+      },
+      "c_redflags": {
+        "text": "Red Flags im Chat...",
+        "options": {
+          "demand": "Sofortige Antworten fordern",
+          "memes": "Nur Memes/Emojis",
+          "mean": "Missverständnisse werden gemein",
+          "ghosting": "Ghosting",
+          "lovebomb": "Love-Bombing (zu schnell zu viel)",
+          "oneword": "Ein-Wort-Antworten",
+          "ask": "Stellt keine Gegenfragen",
+          "grammar": "Korrigiert meine Grammatik"
+        }
+      },
+      "ll_feel": {
+        "text": "Wie fühlst du dich am meisten geliebt?",
+        "options": {
+          "words": "Worte der Anerkennung",
+          "touch": "Berührung",
+          "time": "Qualitätszeit",
+          "acts": "Hilfsbereitschaft",
+          "gifts": "Geschenke"
+        }
+      },
+      "bio": { "text": "Erzähle kurz etwas über dich", "placeholder": "Was macht dich aus? Was suchst du bei Reveal?" }
+    }
+  },
+  "discovery": {
+    "recommendations": "Empfehlungen",
+    "title": "Entdecken",
+    "subtitle": "Ruhige Seelen in deiner Nähe",
+    "topMatches": "Top Matches",
+    "all": "Alle",
+    "tipTitle": "Tipp: Schreib zuerst!",
+    "tipBody": "Durch Chats erhöhst du dein Reveal-Level und schaltest die Bilder deines Gegenübers frei.",
+    "emptyTitle": "Keine Profile",
+    "emptyBody": "Wir konnten keine passenden Profile in deinem Umkreis finden. Probiere es mit anderen Filtern.",
+    "disableFilter": "Filter deaktivieren",
+    "card": {
+      "match": "{{percent}}% Match",
+      "lowEnergy": "Ruhemodus",
+      "xp": "{{xp}} XP",
+      "continueChat": "Weiterschreiben",
+      "startChat": "Chatten",
+      "levels": {
+        "0": "Level 1: Blind",
+        "1": "Level 2: Umrisse",
+        "2": "Level 3: Konturen",
+        "3": "Level 4: Fokus",
+        "4": "Level 5: Reveal"
+      }
+    },
+    "match": {
+      "toastTitle": "Es ist ein Match!",
+      "toastBody": "Du und {{name}} habt euch gegenseitig geliked."
+    },
+    "actions": {
+      "like": "Mögen",
+      "pass": "Weiter"
+    }
+  },
+  "profile": {
+    "title": "Mein Profil",
+    "ageYears": "{{age}} Jahre alt",
+    "ageHidden": "Alter verborgen",
+    "quietModeActive": "Ruhemodus aktiv",
+    "about": "Über mich",
+    "bioPlaceholder": "Erzähle kurz etwas über dich...",
+    "bioEmpty": "Deine Geschichte wartet darauf, erzählt zu werden.",
+    "quietMode": {
+      "title": "Ruhemodus",
+      "on": "Pause aktiv",
+      "off": "Bereit für Matches"
+    },
+    "facts": {
+      "title": "Reveal Facts",
+      "comfortFood": "Comfort-Food",
+      "freeSunday": "Freier Sonntag",
+      "dreamTrip": "Traumreise",
+      "visibleFrom": "Sichtbar ab Level {{level}}",
+      "empty": "Noch nichts eingetragen"
+    },
+    "mechanics": {
+      "title": "Wie Reveal funktioniert",
+      "subtitle": "Level & Fair Play",
+      "path": "Der Entwicklungspfad",
+      "fairPlay": "Fair Play Kodex",
+      "steps": {
+        "1": { "title": "Eisbrecher", "desc": "Bilder & Namen sind verhüllt. Fokus auf Werte & Charakter. Reiner Text-Chat.", "status": "Verhüllt" },
+        "2": { "title": "Vertiefung", "desc": "Erste Umrisse erkennbar. Freigeschaltet: Sprachnachrichten 🎙️", "status": "Schemenhaft" },
+        "3": { "title": "Vertrauen", "desc": "Konturen werden deutlicher. Freigeschaltet: Deep Questions 🧠", "status": "Sichtbar" },
+        "4": { "title": "Verbundenheit", "desc": "Bilder deutlich klarer. Freigeschaltet: Challenges 🎮", "status": "Erkennbar" },
+        "5": { "title": "The Reveal", "desc": "Vollständige Sichtbarkeit & Transparenz. Wahre Verbindung ohne Grenzen. ✨", "status": "Enthüllt" }
+      },
+      "rules": {
+        "respectTitle": "Respekt & Ehrlichkeit",
+        "respectBody": "Reveal ist ein Safe Space. Ghosting oder Respektlosigkeit beenden deine Reise hier sofort.",
+        "activeTitle": "Aktive Teilnahme",
+        "activeBody": "Wer schweigt, bleibt unsichtbar. Das Level-System bewegt sich nur durch echten Dialog."
+      }
+    },
+    "imageCropper": {
+      "title": "Profilbild anpassen",
+      "error": "Fehler beim Zuschneiden des Bildes. Bitte versuchen Sie es erneut."
+    },
+    "footer": "Version 1.1.0 (DE) • Reveal Deep Dating"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Manage deine Experience",
+    "footer": "Version 1.1.0 • Reveal Inc.",
+    "account": "Account",
+    "help": "Hilfe & Kontakt",
+    "basicInfo": "Basis-Infos",
+    "basicInfoDesc": "Name, Alter, Ort, E-Mail",
+    "essence": "Deine Essenz",
+    "essenceDesc": "Werte & Einstellungen",
+    "feedback": "Feedback senden",
+    "feedbackDesc": "Hilf uns, Reveal zu verbessern",
+    "logout": "Abmelden",
+    "deleteAccount": "Account permanent löschen",
+    "personal": {
+      "title": "Basis-Infos",
+      "name": "Name",
+      "namePlaceholder": "Dein Name",
+      "age": "Alter",
+      "location": "Standort",
+      "email": "E-Mail",
+      "notProvided": "Nicht angegeben",
+      "notAvailable": "Nicht verfügbar"
+    },
+    "answers": {
+      "title": "Deine Antworten",
+      "notAnswered": "Noch nicht beantwortet",
+      "locationNotFound": "Ort nicht gefunden",
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "delete": {
+      "title": "Bist du sicher?",
+      "body": "Dies wird dein Profil, alle deine Nachrichten und deine XP unwiderruflich löschen. Dieser Schritt kann nicht rückgängig gemacht werden.",
+      "confirm": "Ja, permanent löschen",
+      "recentLogin": "Sicherheits-Check: Bitte logge dich erneut ein und versuche es dann noch einmal.",
+      "genericPrefix": "Fehler: ",
+      "genericFallback": "Account konnte nicht gelöscht werden."
+    }
+  },
+  "chat": {
+    "secureChat": "Reveal Secure Chat",
+    "loadOlder": "Ältere Nachrichten laden",
+    "level": "Level {{level}}",
+    "safetyOptions": "Sicherheits-Optionen",
+    "status": {
+      "quietMode": "Ruhemodus",
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "input": {
+      "placeholder": "Deine Nachricht...",
+      "sending": "Sende...",
+      "processingAudio": "Verarbeite Audio..."
+    },
+    "recording": {
+      "cancel": "Cancel"
+    },
+    "tools": {
+      "title": "Dating Tools",
+      "voice": "Voice",
+      "deepQuestion": "Deep Question",
+      "challenge": "Challenge",
+      "voiceXp": "+10 XP",
+      "deepQuestionXp": "+20 XP",
+      "challengeXp": "+30 XP",
+      "voiceUpload": "Voice Upload",
+      "fallback": "Fallback"
+    },
+    "modal": {
+      "subtitle": "Wähle weise für mehr Tiefe",
+      "loading": "Magie geschieht...",
+      "proofImage": "Foto-Beweis",
+      "proofAudio": "Sprach-Beweis",
+      "proofText": "Text-Antwort"
+    },
+    "safety": {
+      "title": "Sicherheits-Check",
+      "body": "Fühlst du dich unwohl? Du kannst die Verbindung zu diesem Profil sofort trennen.",
+      "report": "Problem melden",
+      "cancel": "Abbrechen",
+      "mailSubject": "Meldung: User ID {{id}}",
+      "mailBody": "Hallo Reveal Team,\n\nich möchte einen Vorfall melden (User ID: {{id}}).\n\nGrund der Meldung:\n[Bitte hier beschreiben]\n\nHinweis: Da Reveal Ende-zu-Ende verschlüsselt ist, hat das Team keinen Zugriff auf meine privaten Chats. Falls diese Meldung den Chat-Inhalt betrifft, hänge ich dieser E-Mail Screenshots als Beweis an."
+    },
+    "alerts": {
+      "voiceLevel": "Sprachnachrichten sind erst ab Level 2 verfügbar.",
+      "deepQuestionLevel": "Deep Questions sind erst ab Level 3 verfügbar.",
+      "challengeLevel": "Challenges sind erst ab Level 4 verfügbar.",
+      "noMediaDevices": "Fehler: navigator.mediaDevices ist nicht verfügbar. Dies passiert oft, wenn die Seite nicht über eine sichere Verbindung (HTTPS) oder localhost aufgerufen wird. Ein Datei-Upload wurde als Fallback aktiviert.",
+      "noMediaRecorder": "Ihr Browser unterstützt MediaRecorder nicht. Bitte verwenden Sie eine aktuelle Version von Chrome, Firefox oder Safari (ab 14.1). Ein Datei-Upload wurde als Fallback aktiviert.",
+      "noAudioData": "Es wurden keine Audiodaten aufgenommen.",
+      "sendVoiceFailed": "Fehler beim Senden der Sprachnachricht.",
+      "micError": "Mikrofon-Fehler: {{name}}\n{{message}}\nEin Datei-Upload wurde als Fallback aktiviert."
+    },
+    "audio": {
+      "label": "Audio",
+      "locked": "Gesperrt",
+      "playing": "Spielt",
+      "ready": "Bereit"
+    },
+    "deepQuestion": {
+      "badge": "Deep Question",
+      "answer": "Antwort",
+      "placeholder": "Deine Gedanken dazu...",
+      "skip": "Skip",
+      "submit": "Antworten"
+    },
+    "challenge": {
+      "badge": "Challenge",
+      "revealAfterVerify": "Wird nach Bestätigung enthüllt",
+      "audioProofLocked": "Audio-Beweis gesperrt",
+      "proofTextLabel": "Beweis-Text",
+      "revealing": "Wird enthüllt...",
+      "done": "Erledigt! (+30 XP)",
+      "waitingPartner": "Warte auf Partner...",
+      "answerPlaceholder": "Deine Antwort...",
+      "uploadPhoto": "Foto hochladen",
+      "recordAudio": "Audio aufnehmen",
+      "sendAnswer": "Antwort senden",
+      "uploadFile": "Datei hochladen",
+      "processing": "Verarbeite...",
+      "verify": "Bestätigen (+30 XP)",
+      "waitingVerification": "Warte auf Verifizierung..."
+    },
+    "unmatchedToast": "Match aufgelöst"
+  },
+  "detail": {
+    "soulmate": "{{percent}}% Seelenverwandtschaft",
+    "about": "Über mich",
+    "bioFallback": "Ein geheimnisvoller Charakter wartet darauf, entdeckt zu werden.",
+    "fillGaps": "Level {{level}} füllt die Lücken",
+    "facts": "Reveal Facts",
+    "comfortFood": "Comfort-Food",
+    "sunday": "Mein Sonntag",
+    "dreamTrip": "Traumreise",
+    "notProvided": "Nicht angegeben",
+    "unlockedAt": "Freigeschaltet ab Level {{level}}",
+    "continueChat": "Weiterschreiben",
+    "startChat": "Deep Conversation starten"
+  },
+  "matches": {
+    "title": "Deine Verbindungen",
+    "empty": "Noch keine Gespräche",
+    "writeSomething": "Schreib etwas...",
+    "preview": {
+      "voice": "Sprachnachricht",
+      "challenge": "Challenge",
+      "deepQuestion": "Deep Question"
+    }
+  },
+  "desktop": {
+    "title": "Nur mobil verfügbar",
+    "body": "Reveal ist eine reine Mobile-Erfahrung. Bitte öffne die App auf deinem Smartphone."
+  },
+  "tooltips": {
+    "location": "Anhand deines Standorts berechnen wir die Entfernung zu möglichen Matches. Du steuerst die Reichweite im nächsten Schritt.",
+    "socialBattery": "Der Ruhemodus pausiert deine Sichtbarkeit. Andere sehen, dass du gerade eine Pause brauchst.",
+    "queerMode": "Im Queer-Modus erweitern wir deine Vorschläge auf alle Geschlechter, unabhängig von deiner „Suche nach“-Auswahl."
+  },
   "common": {
     "language": "Sprache",
     "german": "Deutsch",
@@ -34,5 +516,12 @@
     "back": "Zurück",
     "next": "Nächster Schritt",
     "loading": "Lädt…"
+  },
+  "pwa": {
+    "install": "Installieren",
+    "installDismiss": "Später",
+    "offline": "Du bist offline. Einige Funktionen sind eingeschränkt.",
+    "updateAvailable": "Neue Version verfügbar",
+    "reload": "Neu laden"
   }
 }

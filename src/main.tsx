@@ -1,6 +1,8 @@
 import React, { Component, ReactNode } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { AuthProvider } from './context/AuthContext';
+import { AppDataProvider } from './context/AppDataProvider';
 import './i18n';
 import './styles/index.css';
 
@@ -41,7 +43,11 @@ const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <AuthProvider>
+        <AppDataProvider>
+          <App />
+        </AppDataProvider>
+      </AuthProvider>
     </ErrorBoundary>
   </React.StrictMode>
 );
