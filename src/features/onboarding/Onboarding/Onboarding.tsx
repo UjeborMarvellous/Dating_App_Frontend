@@ -107,13 +107,34 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
   };
 
   return (
-    <div className="h-full bg-stone-950 flex flex-col items-center p-6 relative overflow-hidden">
+    <div className="h-full bg-stone-950 flex flex-col items-center px-2 py-6 relative overflow-hidden">
+      {/* Scoped content stagger — plays once on mount (component stays mounted across steps).
+          The brand logo entrance moved to the opening Splash; onboarding no longer shows a logo. */}
+      <style>{`
+        @keyframes revealContentIn {
+          from { opacity: 0; transform: translateY(14px); }
+          to   { opacity: 1; transform: none; }
+        }
+        .reveal-stagger-1 {
+          animation: revealContentIn 0.7s ease-out both;
+          animation-delay: 0.1s;
+        }
+        .reveal-stagger-2 {
+          animation: revealContentIn 0.7s ease-out both;
+          animation-delay: 0.22s;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .reveal-stagger-1,
+          .reveal-stagger-2 { animation: none !important; }
+        }
+      `}</style>
+
       {/* Ambient Background-Glows */}
       <div className="absolute top-[-10%] right-[-10%] w-[100%] h-[60%] bg-rose-600/5 blur-[120px] pointer-events-none rounded-full" />
       <div className="absolute bottom-[-10%] left-[-10%] w-[80%] h-[40%] bg-emerald-600/5 blur-[100px] pointer-events-none rounded-full" />
 
       {/* Progress Header */}
-      <div className="w-full max-w-md space-y-6 pt-6 z-10">
+      <div className="reveal-stagger-1 w-full max-w-md space-y-6 pt-2 z-10">
         <div className="flex justify-between items-center px-1">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
@@ -135,7 +156,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
       </div>
 
       {/* Content Area */}
-      <div ref={scrollRef} className="w-full max-w-md flex-1 min-h-0 flex flex-col pt-10 z-10 overflow-y-auto pb-32 custom-scrollbar">
+      <div ref={scrollRef} className="reveal-stagger-2 w-full max-w-md flex-1 min-h-0 flex flex-col pt-10 z-10 overflow-y-auto pb-32 custom-scrollbar">
         <div key={currentSection.id} className="animate-fade-in space-y-10">
           <div className="space-y-4 px-1">
             <div className="flex items-center gap-4">
@@ -150,7 +171,8 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
             </div>
           </div>
 
-          <div className="space-y-10">
+          {/* loc_city + loc_distance are one logical "where" unit — group them tighter. */}
+          <div className={currentSection.id === 'location_pref' ? 'space-y-5' : 'space-y-10'}>
             {currentSection.questions.map((question) => (
               <div key={question.id} className="space-y-5 animate-slide-up">
                 <div className="flex items-start gap-3 ml-1">
@@ -179,7 +201,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
       </div>
 
       {/* Floating Navigation Footer */}
-      <div className="w-full max-w-md fixed bottom-0 px-6 pb-10 pt-4 bg-gradient-to-t from-stone-950 via-stone-950/90 to-transparent z-20 pointer-events-none">
+      <div className="w-full max-w-md fixed bottom-0 px-2 pb-10 pt-4 bg-gradient-to-t from-stone-950 via-stone-950/90 to-transparent z-20 pointer-events-none">
         <div className="flex gap-4 pointer-events-auto">
           {currentStepIndex > 0 && (
             <button

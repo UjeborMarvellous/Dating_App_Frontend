@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { UserProfile } from '../../../types';
 import { ProfileCard } from '../ProfileCard/ProfileCard';
 import { Sparkles, Zap, User as LucideUser } from 'lucide-react';
+import { m, listContainer, listItem } from '../../../lib/motion';
 
 interface DiscoveryViewProps {
   /** The user's auto-matches, pre-sorted by compatibility (highest first). */
@@ -24,7 +25,7 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
       <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-rose-500/5 to-transparent pointer-events-none" />
       <div className="absolute top-20 right-[-10%] w-64 h-64 bg-emerald-500/5 blur-[80px] rounded-full pointer-events-none" />
 
-      <div className="max-w-2xl mx-auto px-6 pt-12 space-y-10 relative z-10">
+      <div className="max-w-2xl mx-auto px-2 pt-8 space-y-10 relative z-10">
         {/* Header Area */}
         <div className="flex justify-between items-start">
           <div>
@@ -51,15 +52,16 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
           </div>
         )}
 
-        {/* Grid Layout */}
-        <div className="grid grid-cols-1 gap-8 pt-2">
+        {/* Grid Layout — cards stagger in on mount */}
+        <m.div className="grid grid-cols-1 gap-8 pt-2" variants={listContainer} initial="initial" animate="animate">
           {users.map((user) => (
-            <ProfileCard
-              key={user.id}
-              profile={user}
-              onViewDetails={onViewDetails}
-              onStartChat={onStartChat}
-            />
+            <m.div key={user.id} variants={listItem}>
+              <ProfileCard
+                profile={user}
+                onViewDetails={onViewDetails}
+                onStartChat={onStartChat}
+              />
+            </m.div>
           ))}
 
           {users.length === 0 && (
@@ -73,7 +75,7 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </m.div>
       </div>
     </div>
   );

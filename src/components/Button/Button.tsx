@@ -1,19 +1,21 @@
 import React from 'react';
 import { cn } from '../../lib/cn';
 import { Spinner } from '../Spinner/Spinner';
+import { m, pressTap, type HTMLMotionProps } from '../../lib/motion';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends HTMLMotionProps<'button'> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
   loading?: boolean;
 }
 
+// active:scale-* removed in favour of the shared `pressTap` whileTap; spacing/visual classes unchanged.
 const base =
-  'inline-flex items-center justify-center gap-2 font-black uppercase tracking-widest rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-2 font-black uppercase tracking-widest rounded-xl transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed';
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
@@ -32,14 +34,15 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = 'primary', size = 'md', fullWidth, loading, disabled, className, children, ...props }, ref) => (
-    <button
+    <m.button
       ref={ref}
+      {...pressTap}
       disabled={disabled || loading}
       className={cn(base, variantClasses[variant], sizeClasses[size], fullWidth && 'w-full', className)}
       {...props}
     >
       {loading ? <Spinner size={16} /> : children}
-    </button>
+    </m.button>
   ),
 );
 

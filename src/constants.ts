@@ -17,38 +17,33 @@ export const XP_REWARDS = {
   challenge_verified: 30,
 } as const;
 
-// Identity defaults intentionally empty (A11): user must actively pick.
+// All single-choice answers start empty (A11/A15): the user must actively pick. `isSectionComplete()`
+// treats '' as incomplete, so Next stays disabled until every visible question is answered.
 export const DEFAULT_ONBOARDING_ANSWERS: Record<string, any> = {
-  p_new_situations: 'mixed',
-  p_organization: 'flow',
-  social_battery: 'varies',
-  conflict: 'situational',
-  helping: 'balanced',
-
   looking_for: [],
 
-  a_safety: 'both',
-  a_responsive: 'secure',
-  a_frequency: 'flexible',
-  a_conflict_res: 'middle_ground',
+  a_safety: '',
+  a_responsive: '',
+  a_frequency: '',
+  a_conflict_res: '',
 
   v_priority: [],
-  v_kids: 'open',
-  v_pol_rel: 'similar',
-  v_finance: 'habits',
+  v_kids: '',
+  v_pol_rel: '',
+  v_finance: '',
   v_dealbreakers: [],
 
   i_energy: [],
-  i_depth: 'moderate',
-  i_sharing: 'private',
-  i_learning: 'topic',
+  i_depth: '',
+  i_sharing: '',
+  i_learning: '',
 
-  c_first_convo: 'flexible',
-  c_method: 'text',
-  c_quiet: 'understand',
+  c_first_convo: '',
+  c_method: '',
+  c_quiet: '',
   c_redflags: [],
 
-  ll_feel: 'words',
+  ll_feel: '',
   age_range: { min: 18, max: 40 },
   loc_distance: 50,
   fact_1: '',

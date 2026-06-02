@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
+import { m, AnimatePresence, sheetVariants } from '../../lib/motion';
 
 export type ToastTone = 'info' | 'success' | 'error';
 
@@ -42,18 +43,24 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
       {createPortal(
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none">
-          {toasts.map((t) => (
-            <div
-              key={t.id}
-              role="status"
-              className={cn(
-                'px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs font-semibold animate-slide-up',
-                toneClasses[t.tone],
-              )}
-            >
-              {t.message}
-            </div>
-          ))}
+          <AnimatePresence>
+            {toasts.map((t) => (
+              <m.div
+                key={t.id}
+                role="status"
+                variants={sheetVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className={cn(
+                  'px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs font-semibold',
+                  toneClasses[t.tone],
+                )}
+              >
+                {t.message}
+              </m.div>
+            ))}
+          </AnimatePresence>
         </div>,
         document.body,
       )}

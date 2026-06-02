@@ -108,8 +108,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
           />
         )}
 
-        <div className="max-w-2xl mx-auto px-6 pt-20 relative z-10">
-          <div className="flex justify-between items-start mb-8">
+        <div className="max-w-2xl mx-auto px-2 pt-14 relative z-10">
+          <div className="flex justify-between items-start mb-5">
             <h1 className="text-3xl font-black text-white uppercase tracking-tighter">{t('profile.title')}</h1>
             <button
               onClick={onOpenSettings}
@@ -163,7 +163,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
       </div>
 
       {/* Inhaltsbereich */}
-      <div className="max-w-2xl mx-auto px-6 -mt-14 pb-12 space-y-8 relative z-10">
+      <div className="max-w-2xl mx-auto px-2 -mt-14 pb-12 space-y-8 relative z-10">
         {/* Über mich */}
         <div className="bg-gradient-to-br from-stone-900 to-stone-950 border border-stone-800/80 rounded-[2.5rem] p-6 shadow-2xl relative overflow-hidden group transition-all duration-500 flex flex-col items-center">
           <div className="absolute top-0 right-0 p-12 bg-rose-500/5 blur-[80px] rounded-full -mr-16 -mt-16 pointer-events-none transition-all group-hover:bg-rose-500/10" />

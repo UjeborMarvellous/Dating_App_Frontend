@@ -6,6 +6,7 @@ import { generateIceBreaker, generateDeepQuestionOptions, generateChallengeOptio
 import { generateAvatarGradient } from '../../../utils/imageUtils';
 import { isOnline } from '../../../lib/presence';
 import { MessageItem } from '../MessageItem/MessageItem';
+import { m, messageVariants } from '../../../lib/motion';
 
 // --- Main Component ---
 
@@ -61,6 +62,15 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const recordingChallengeIdRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Message entrance: only items that arrive *after* the chat is opened animate
+  // in. We snapshot the message ids present at session-open (full history,
+  // including not-yet-visible older ones) so the existing history renders
+  // statically and never re-animates on re-render. Resets per session.id.
+  const openSnapshotRef = useRef<{ sessionId: string; ids: Set<string> } | null>(null);
+  if (!openSnapshotRef.current || openSnapshotRef.current.sessionId !== session.id) {
+    openSnapshotRef.current = { sessionId: session.id, ids: new Set(session.messages.map((msg) => msg.id)) };
+  }
 
   // Typing indicator outbound. Inbound state is owned by AppDataProvider's
   // chat socket and passed in via isPartnerTyping.
@@ -454,7 +464,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
           </div>
       )}
 
-      <div className="h-24 border-b border-white/5 flex items-center justify-between px-6 bg-stone-950/60 backdrop-blur-2xl sticky top-0 z-40">
+      <div className="h-24 border-b border-white/5 flex items-center justify-between px-2 bg-stone-950/60 backdrop-blur-2xl sticky top-0 z-40">
         <div className="flex items-center gap-4">
           <button onClick={onBack} className="p-2.5 -ml-2 text-stone-400 hover:text-white bg-stone-900/50 rounded-2xl border border-white/5 active:scale-90 transition-all"><ArrowLeft size={20} /></button>
           <div
@@ -514,7 +524,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         </div>
       </div>
 
-      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-6 py-8 space-y-8 custom-scrollbar relative z-10">
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-2 py-8 space-y-8 custom-scrollbar relative z-10">
         <div className="text-center mb-8 opacity-40"><p className="text-[9px] text-stone-500 uppercase tracking-[0.4em] font-black">{t('chat.secureChat')}</p></div>
 
         {hasMoreMessages && (
@@ -525,20 +535,29 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             </div>
         )}
 
-        {visibleMessages.map((msg) => (
-          <MessageItem
-            key={msg.id}
-            msg={msg}
-            isMe={msg.senderId === currentUser.id}
-            onAnswer={(t: string) => handleAnswerDeepQuestion(msg.id, t)}
-            onSkip={() => onUpdateMessage?.(msg.id, { skipped: true })}
-            onChallengeAction={(data: any) => handleChallengeAction(msg.id, 'complete', data)}
-            onUploadImage={() => handleImageUpload(msg.id)}
-            onUploadAudio={() => handleAudioUpload(msg.id)}
-            onStartAudio={() => startRecording(msg.id)}
-            recordingError={recordingError}
-          />
-        ))}
+        {visibleMessages.map((msg) => {
+          const isNew = !openSnapshotRef.current!.ids.has(msg.id);
+          return (
+            <m.div
+              key={msg.id}
+              variants={messageVariants}
+              initial={isNew ? 'initial' : false}
+              animate="animate"
+            >
+              <MessageItem
+                msg={msg}
+                isMe={msg.senderId === currentUser.id}
+                onAnswer={(t: string) => handleAnswerDeepQuestion(msg.id, t)}
+                onSkip={() => onUpdateMessage?.(msg.id, { skipped: true })}
+                onChallengeAction={(data: any) => handleChallengeAction(msg.id, 'complete', data)}
+                onUploadImage={() => handleImageUpload(msg.id)}
+                onUploadAudio={() => handleAudioUpload(msg.id)}
+                onStartAudio={() => startRecording(msg.id)}
+                recordingError={recordingError}
+              />
+            </m.div>
+          );
+        })}
 
         {isPartnerTyping && (
             <div className="flex justify-start animate-fade-in">
@@ -553,7 +572,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-6 bg-stone-950 border-t border-white/5 relative z-40">
+      <div className="px-2 py-6 bg-stone-950 border-t border-white/5 relative z-40">
         <div className={`flex items-center gap-3 bg-stone-900 border border-white/10 rounded-[2.5rem] p-2.5 transition-all ${isRecording ? 'ring-4 ring-rose-500/20 border-rose-500/40' : ''} ${isProcessingAudio ? 'opacity-50 pointer-events-none' : ''}`}>
             <button onClick={() => setActionMenuOpen(!actionMenuOpen)} className={`p-3 rounded-full transition-all ${actionMenuOpen ? 'bg-rose-500 text-white rotate-45 shadow-lg' : 'bg-stone-800 text-stone-400'}`}><Plus size={22} strokeWidth={3} /></button>
             {isRecording ? (
@@ -590,7 +609,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         </div>
 
         {actionMenuOpen && (
-            <div className="absolute bottom-24 left-6 z-50 bg-stone-900 border border-white/10 rounded-[2.5rem] shadow-2xl p-3 min-w-[240px] animate-slide-up flex flex-col gap-2 backdrop-blur-2xl">
+            <div className="absolute bottom-24 left-2 z-50 bg-stone-900 border border-white/10 rounded-[2.5rem] shadow-2xl p-3 min-w-[240px] animate-slide-up flex flex-col gap-2 backdrop-blur-2xl">
                 <div className="px-4 py-2 mb-1 border-b border-white/5"><span className="text-[9px] font-black text-stone-500 uppercase tracking-[0.2em]">{t('chat.tools.title')}</span></div>
                 {[
                     { icon: Mic, label: t('chat.tools.voice'), color: "text-rose-400", bg: "bg-rose-500/10", xp: t('chat.tools.voiceXp'), action: () => startRecording() },

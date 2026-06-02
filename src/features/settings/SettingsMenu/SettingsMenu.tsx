@@ -8,6 +8,7 @@ import { validateLocationWithMaps } from '../../../services/matchService';
 import { deleteAccount } from '../../../services/api/account';
 import { ApiError } from '../../../services/api/client';
 import { useAuth } from '../../../context/AuthContext';
+import { m, AnimatePresence, sheetVariants } from '../../../lib/motion';
 
 interface SettingsMenuProps {
   isOpen: boolean;
@@ -30,8 +31,6 @@ export const SettingsMenu: React.FC<SettingsMenuProps> = ({ isOpen, onClose, onL
   const [verifyingLocation, setVerifyingLocation] = useState(false);
   const [locationError, setLocationError] = useState(false);
   const [locationQuery, setLocationQuery] = useState('');
-
-  if (!isOpen) return null;
 
   const handleBack = () => {
     if (editingSection) {
@@ -481,21 +480,31 @@ export const SettingsMenu: React.FC<SettingsMenuProps> = ({ isOpen, onClose, onL
   );
 
   return (
-    <div className="fixed inset-0 z-[100] bg-stone-950/95 backdrop-blur-2xl animate-fade-in flex flex-col">
-      <div className="p-8 pt-16 flex justify-between items-center border-b border-white/5">
+    <AnimatePresence>
+      {isOpen && (
+    <m.div
+      className="fixed inset-0 z-[100] bg-stone-950/95 backdrop-blur-2xl flex flex-col"
+      variants={sheetVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+    >
+      <div className="px-2 pt-12 pb-8 flex justify-between items-center border-b border-white/5">
         <div className="flex flex-col">
             <h2 className="text-2xl font-black text-white uppercase tracking-tighter">{t('settings.title')}</h2>
             <p className="text-[10px] text-stone-500 uppercase tracking-[0.3em] font-bold">{t('settings.subtitle')}</p>
         </div>
         <button onClick={() => { onClose(); setCurrentView('main'); setEditingSection(null); }} className="p-3 text-stone-400 hover:text-white bg-stone-800/50 backdrop-blur-xl rounded-2xl border border-white/5 transition-all active:scale-90 shadow-xl"><X size={22} /></button>
       </div>
-      <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto px-2 py-8 custom-scrollbar">
         {currentView === 'main' && renderMain()}
         {currentView === 'personal' && renderPersonalData()}
         {currentView === 'answers' && renderOnboardingAnswers()}
         {currentView === 'delete_confirm' && renderDeleteConfirm()}
       </div>
-      <div className="p-10 text-center"><p className="text-stone-600 text-[9px] font-black uppercase tracking-[0.5em]">{t('settings.footer')}</p></div>
-    </div>
+      <div className="px-2 py-10 text-center"><p className="text-stone-600 text-[9px] font-black uppercase tracking-[0.5em]">{t('settings.footer')}</p></div>
+    </m.div>
+      )}
+    </AnimatePresence>
   );
 };

@@ -4,6 +4,11 @@ import { Check, MapPin, X } from 'lucide-react';
 import { OnboardingQuestion } from '../../../types';
 import { validateLocationWithMaps } from '../../../services/matchService';
 import { Spinner } from '../../../components';
+import { WheelPicker } from '../WheelPicker/WheelPicker';
+
+// Non-uniform distance steps — fine granularity near the user, coarser far out. 0 ("All of
+// Germany") is handled separately via the toggle, so it is intentionally absent here.
+const DISTANCE_STEPS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500];
 
 interface QuestionInputProps {
   question: OnboardingQuestion;
@@ -120,25 +125,20 @@ export const QuestionInput: React.FC<QuestionInputProps> = ({ question, answers,
     case 'number': {
       const min = question.min ?? 18;
       const max = question.max ?? 99;
-      // A5: age picks from a dropdown to avoid free-text typos.
+      // A5/A6: age commits from a scroll-snap wheel (no free-text typos). The wheel only
+      // commits once the user scrolls or taps, so an untouched answer stays empty and Next
+      // remains disabled — preserving the "must actively choose" contract of the old <select>.
       if (question.id === 'age') {
-        const ageOptions: number[] = [];
-        for (let i = min; i <= max; i++) ageOptions.push(i);
+        const current = answers[question.id] ? parseInt(answers[question.id]) : undefined;
         return (
-          <select
-            value={answers[question.id] || ''}
-            onChange={(e) => onAnswer(question.id, e.target.value)}
-            className={baseInputStyles}
-          >
-            <option value="" disabled>
-              {question.placeholder ? t(question.placeholder) : ''}
-            </option>
-            {ageOptions.map((n) => (
-              <option key={n} value={n} className="bg-stone-900 text-stone-100">
-                {n}
-              </option>
-            ))}
-          </select>
+          <WheelPicker
+            min={min}
+            max={max}
+            value={current ?? 25}
+            onChange={(v) => onAnswer(question.id, String(v))}
+            suffix={t('onboarding.age.years')}
+            ariaLabel={t(question.text)}
+          />
         );
       }
       return (
@@ -217,29 +217,21 @@ export const QuestionInput: React.FC<QuestionInputProps> = ({ question, answers,
               {question.maxSelect ? t('onboarding.maxSelect', { count: question.maxSelect }) : t('onboarding.multiSelectHint')}
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-3">
+          <div className="flex flex-wrap gap-2">
             {question.options?.map((option) => {
               const isSelected = currentSelected.includes(option.value);
               return (
                 <button
                   key={option.value}
                   onClick={() => onMultiSelect(question.id, option.value, question.maxSelect)}
-                  className={`${baseButtonStyles} ${
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold tracking-tight transition-all active:scale-95 ${
                     isSelected
-                      ? 'bg-gradient-to-r from-emerald-600/20 to-emerald-900/20 border-emerald-500/40 text-white ring-1 ring-emerald-500/20 shadow-[0_0_20px_rgba(16,185,129,0.1)]'
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.1)]'
                       : 'bg-stone-900/40 border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-200'
                   }`}
                 >
-                  <span className="text-xs font-bold tracking-tight">{t(option.label)}</span>
-                  <div
-                    className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${isSelected ? 'bg-emerald-500 text-white shadow-lg' : 'bg-stone-800 text-stone-600'}`}
-                  >
-                    {isSelected ? (
-                      <Check size={14} strokeWidth={4} />
-                    ) : (
-                      <div className="w-1.5 h-1.5 rounded-full bg-stone-700" />
-                    )}
-                  </div>
+                  {isSelected && <Check size={12} strokeWidth={4} className="shrink-0 text-emerald-400" />}
+                  <span>{t(option.label)}</span>
                 </button>
               );
             })}
@@ -285,8 +277,8 @@ export const QuestionInput: React.FC<QuestionInputProps> = ({ question, answers,
       if (isDistance) {
         const isUnlimited = range === 0;
         return (
-          <div className="space-y-8 px-2 py-4">
-            <div className="flex justify-between items-center mb-2">
+          <div className="space-y-6 px-2 py-4">
+            <div className="flex justify-between items-center">
               <div className="flex flex-col">
                 <span className="text-[10px] text-stone-500 font-black uppercase tracking-widest">{t('onboarding.distance.label')}</span>
                 <span className={`text-2xl font-black transition-colors ${isUnlimited ? 'text-stone-600' : 'text-white'}`}>
@@ -310,36 +302,30 @@ export const QuestionInput: React.FC<QuestionInputProps> = ({ question, answers,
               </button>
             </div>
 
-            <div className="relative h-12 flex items-center">
-              <div className="absolute w-full h-2 bg-stone-900 rounded-full border border-white/5" />
-              {!isUnlimited && (
-                <div
-                  className="absolute h-2 bg-gradient-to-r from-rose-500 to-rose-600 rounded-full shadow-[0_0_15px_rgba(244,63,94,0.3)]"
-                  style={{ width: `${(range / 500) * 100}%` }}
-                />
-              )}
-              <input
-                type="range"
-                min={1}
-                max={500}
-                disabled={isUnlimited}
-                value={isUnlimited ? 500 : range}
-                onChange={(e) => onAnswer(question.id, parseInt(e.target.value))}
-                className={`absolute w-full appearance-none bg-transparent pointer-events-none z-30 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-rose-500 [&::-webkit-slider-thumb]:shadow-xl [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:active:scale-125 [&::-webkit-slider-thumb]:transition-transform ${isUnlimited ? 'opacity-20 pointer-events-none' : ''}`}
+            {isUnlimited ? (
+              <div className="flex items-center justify-center rounded-2xl border border-stone-800/60 bg-stone-900/30 py-10">
+                <span className="text-sm font-black uppercase tracking-widest text-stone-600">{t('onboarding.distance.unlimited')}</span>
+              </div>
+            ) : (
+              <WheelPicker
+                items={DISTANCE_STEPS}
+                value={typeof range === 'number' ? range : 50}
+                onChange={(v) => onAnswer(question.id, v)}
+                suffix="km"
+                ariaLabel={t(question.text)}
               />
-            </div>
+            )}
           </div>
         );
       }
 
-      // Two stacked range inputs only let the top one capture a drag. Put whichever handle is
-      // in the upper half on top so both ends stay grabbable and commit their value.
+      // Age-style range: two wheels with a hard min < max invariant. Each wheel keeps the full
+      // 18–99 bounds; the parent clamps on commit, and the wheel snaps back when it overshoots.
       const ageMin = question.min || 18;
       const ageMax = question.max || 99;
-      const minHandleOnTop = range.min > ageMin + (ageMax - ageMin) / 2;
       return (
-        <div className="space-y-8 px-2 py-4">
-          <div className="flex justify-between items-end mb-2">
+        <div className="space-y-6 px-2 py-4">
+          <div className="flex justify-between items-end">
             <div className="flex flex-col">
               <span className="text-[10px] text-stone-500 font-black uppercase tracking-widest">{t('onboarding.age.from')}</span>
               <span className="text-2xl font-black text-white">
@@ -355,42 +341,28 @@ export const QuestionInput: React.FC<QuestionInputProps> = ({ question, answers,
             </div>
           </div>
 
-          <div className="relative h-12 flex items-center">
-            <div className="absolute w-full h-2 bg-stone-900 rounded-full border border-white/5" />
-            <div
-              className="absolute h-2 bg-gradient-to-r from-rose-500 to-rose-600 rounded-full shadow-[0_0_15px_rgba(244,63,94,0.3)]"
-              style={{
-                left: `${((range.min - (question.min || 18)) / ((question.max || 99) - (question.min || 18))) * 100}%`,
-                right: `${100 - ((range.max - (question.min || 18)) / ((question.max || 99) - (question.min || 18))) * 100}%`,
-              }}
-            />
-            <input
-              type="range"
-              min={question.min || 18}
-              max={question.max || 99}
-              value={range.min}
-              style={{ zIndex: minHandleOnTop ? 30 : 20 }}
-              onChange={(e) => {
-                const val = parseInt(e.target.value);
-                onAnswer(question.id, { ...range, min: Math.min(val, range.max - 1) });
-              }}
-              className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-rose-500 [&::-webkit-slider-thumb]:shadow-xl [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:active:scale-125 [&::-webkit-slider-thumb]:transition-transform [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-rose-500 [&::-moz-range-thumb]:shadow-xl [&::-moz-range-thumb]:cursor-pointer"
-            />
-            <input
-              type="range"
-              min={question.min || 18}
-              max={question.max || 99}
-              value={range.max}
-              style={{ zIndex: minHandleOnTop ? 20 : 30 }}
-              onChange={(e) => {
-                const val = parseInt(e.target.value);
-                onAnswer(question.id, { ...range, max: Math.max(val, range.min + 1) });
-              }}
-              className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-rose-500 [&::-webkit-slider-thumb]:shadow-xl [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:active:scale-125 [&::-webkit-slider-thumb]:transition-transform [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-rose-500 [&::-moz-range-thumb]:shadow-xl [&::-moz-range-thumb]:cursor-pointer"
-            />
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <WheelPicker
+                min={ageMin}
+                max={ageMax}
+                value={range.min}
+                onChange={(v) => onAnswer(question.id, { ...range, min: Math.min(v, range.max - 1) })}
+                ariaLabel={t('onboarding.age.from')}
+              />
+            </div>
+            <div className="flex-1">
+              <WheelPicker
+                min={ageMin}
+                max={ageMax}
+                value={range.max}
+                onChange={(v) => onAnswer(question.id, { ...range, max: Math.max(v, range.min + 1) })}
+                ariaLabel={t('onboarding.age.to')}
+              />
+            </div>
           </div>
 
-          <p className="text-[9px] text-stone-600 font-bold uppercase tracking-widest text-center mt-2">{t('onboarding.age.hint')}</p>
+          <p className="text-[9px] text-stone-600 font-bold uppercase tracking-widest text-center">{t('onboarding.age.hint')}</p>
         </div>
       );
     }

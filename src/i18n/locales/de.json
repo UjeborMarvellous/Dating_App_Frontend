@@ -2,6 +2,8 @@
   "auth": {
     "register": "Registrieren",
     "login": "Anmelden",
+    "switchToRegister": "Noch kein Konto?",
+    "switchToLogin": "Bereits registriert?",
     "email": "Email",
     "password": {
       "label": "Passwort",
@@ -66,7 +68,7 @@
       "from": "Von",
       "to": "Bis",
       "years": "Jahre",
-      "hint": "Zieh an den Reglern, um dein Wunschalter einzustellen"
+      "hint": "Scroll die Räder, um dein Wunschalter einzustellen"
     },
     "questionBank": {
       "sections": {

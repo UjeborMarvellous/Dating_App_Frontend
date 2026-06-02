@@ -6,6 +6,7 @@ import { generateAvatarGradient } from '../../../utils/imageUtils';
 import { getBlurClass, scrambleName } from '../../../hooks';
 import { isOnline } from '../../../lib/presence';
 import { CompatibilityChart } from '../../compatibility/CompatibilityChart/CompatibilityChart';
+import { m, listContainer, listItem, pressTap } from '../../../lib/motion';
 
 interface ProfileDetailViewProps {
   user: UserProfile;
@@ -20,9 +21,9 @@ export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, onBa
   return (
     <div className="pb-32 bg-stone-950 min-h-full animate-fade-in relative">
       <div className="relative h-64 w-full overflow-hidden">
-          <button onClick={onBack} className="absolute top-6 left-6 z-20 p-3 bg-black/20 backdrop-blur-xl border border-white/5 rounded-2xl text-white hover:bg-black/40 transition-all active:scale-90 shadow-2xl">
+          <m.button {...pressTap} onClick={onBack} className="absolute top-6 left-6 z-20 p-3 bg-black/20 backdrop-blur-xl border border-white/5 rounded-2xl text-white hover:bg-black/40 transition-all shadow-2xl">
               <ArrowLeft size={24} strokeWidth={2.5}/>
-          </button>
+          </m.button>
 
           {hasImage ? (
               <img src={user.images[0]} className={`w-full h-full object-cover transition-all duration-1000 ${getBlurClass(user.revealLevel, 'backdropLarge')} scale-110`} />
@@ -33,7 +34,7 @@ export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, onBa
           <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
           <div className="absolute top-0 right-0 w-48 h-48 bg-rose-500/10 blur-[80px] rounded-full pointer-events-none" />
 
-          <div className="absolute bottom-0 left-0 w-full p-8 pt-20 bg-gradient-to-t from-stone-950 to-transparent">
+          <div className="absolute bottom-0 left-0 w-full px-2 pt-16 pb-8 bg-gradient-to-t from-stone-950 to-transparent">
               <div className="flex items-center gap-3 mb-1">
                   <h1 className={`text-4xl font-black text-white uppercase tracking-tighter transition-all duration-700 ${getBlurClass(user.revealLevel, 'name')}`}>
                       {scrambleName(user.name, user.id, user.revealLevel)}{user.revealLevel >= 2 ? `, ${user.age}` : ''}
@@ -55,9 +56,9 @@ export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, onBa
           </div>
       </div>
 
-      <div className="px-6 space-y-8 -mt-6 relative z-10">
+      <m.div className="px-2 space-y-8 -mt-6 relative z-10" variants={listContainer} initial="initial" animate="animate">
           {/* Über mich - Progressive Reveal */}
-          <div className="bg-gradient-to-br from-stone-900 via-stone-900 to-stone-950 border border-stone-800/80 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden group transition-all duration-500 flex flex-col items-center">
+          <m.div variants={listItem} className="bg-gradient-to-br from-stone-900 via-stone-900 to-stone-950 border border-stone-800/80 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden group transition-all duration-500 flex flex-col items-center">
               <div className="absolute top-0 right-0 p-12 bg-rose-500/5 blur-[80px] rounded-full -mr-16 -mt-16 pointer-events-none transition-all group-hover:bg-rose-500/10" />
 
               <div className="flex items-center gap-2 w-full mb-3 relative z-10">
@@ -84,10 +85,10 @@ export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, onBa
                       </p>
                   </div>
               )}
-          </div>
+          </m.div>
 
           {/* Fun Facts - Reveal System */}
-          <div className="space-y-4">
+          <m.div variants={listItem} className="space-y-4">
               <div className="flex items-center justify-between px-1">
                   <h3 className="text-[10px] font-black text-stone-500 uppercase tracking-[0.3em]">{t('detail.facts')}</h3>
                   <div className="flex gap-1">
@@ -143,20 +144,20 @@ export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, onBa
                       </div>
                   </div>
               </div>
-          </div>
+          </m.div>
 
-          <div className="bg-stone-900/40 rounded-[2.5rem] p-6 border border-stone-800 shadow-xl overflow-hidden relative">
+          <m.div variants={listItem} className="bg-stone-900/40 rounded-[2.5rem] p-6 border border-stone-800 shadow-xl overflow-hidden relative">
               <div className="absolute top-[-10%] left-[-10%] w-32 h-32 bg-emerald-500/5 blur-[40px] rounded-full" />
               <CompatibilityChart data={user.compatRadar ?? []} />
-          </div>
+          </m.div>
 
-          <div className="pt-2 pb-10">
-              <button onClick={onStartChat} className="w-full py-5 rounded-[2rem] bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black uppercase tracking-[0.3em] text-xs transition-all shadow-xl shadow-rose-500/20 hover:from-rose-400 hover:to-rose-500 active:scale-95 flex items-center justify-center gap-3">
+          <m.div variants={listItem} className="pt-2 pb-10">
+              <m.button {...pressTap} onClick={onStartChat} className="w-full py-5 rounded-[2rem] bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black uppercase tracking-[0.3em] text-xs transition-all shadow-xl shadow-rose-500/20 hover:from-rose-400 hover:to-rose-500 flex items-center justify-center gap-3">
                   {user.currentXp ? t('detail.continueChat') : t('detail.startChat')}
                   <MessageCircle size={18} strokeWidth={3} />
-              </button>
-          </div>
-      </div>
+              </m.button>
+          </m.div>
+      </m.div>
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, RefreshCw, X } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { m, AnimatePresence, sheetVariants } from '../../lib/motion';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: ReadonlyArray<string>;
@@ -86,8 +87,15 @@ export const InstallPrompt: React.FC = () => {
   return (
     <div className="fixed right-4 z-[60] flex flex-col items-end gap-2"
          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 1rem)' }}>
+      <AnimatePresence>
       {needRefresh && (
-        <div className="bg-stone-900/95 backdrop-blur-xl border border-rose-500/40 rounded-full shadow-2xl flex items-center gap-2 pl-3 pr-1.5 py-1.5 animate-fade-in">
+        <m.div
+          variants={sheetVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="bg-stone-900/95 backdrop-blur-xl border border-rose-500/40 rounded-full shadow-2xl flex items-center gap-2 pl-3 pr-1.5 py-1.5"
+        >
           <span className="text-stone-300 text-[10px] font-black uppercase tracking-widest">
             {t('pwa.updateAvailable')}
           </span>
@@ -105,10 +113,18 @@ export const InstallPrompt: React.FC = () => {
           >
             <X size={14} strokeWidth={3} />
           </button>
-        </div>
+        </m.div>
       )}
+      </AnimatePresence>
+      <AnimatePresence>
       {visible && (
-        <div className="bg-stone-900/95 backdrop-blur-xl border border-white/10 rounded-full shadow-2xl flex items-center gap-1 pl-1.5 pr-1.5 py-1.5 animate-fade-in">
+        <m.div
+          variants={sheetVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="bg-stone-900/95 backdrop-blur-xl border border-white/10 rounded-full shadow-2xl flex items-center gap-1 pl-1.5 pr-1.5 py-1.5"
+        >
           <button
             onClick={handleInstall}
             className="bg-rose-500 hover:bg-rose-400 text-white text-[10px] font-black uppercase tracking-widest rounded-full px-3 py-1.5 inline-flex items-center gap-1 transition-colors"
@@ -122,8 +138,9 @@ export const InstallPrompt: React.FC = () => {
           >
             {t('pwa.installDismiss')}
           </button>
-        </div>
+        </m.div>
       )}
+      </AnimatePresence>
     </div>
   );
 };

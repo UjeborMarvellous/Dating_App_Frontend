@@ -2,6 +2,8 @@
   "auth": {
     "register": "Sign up",
     "login": "Sign in",
+    "switchToRegister": "Don't have an account?",
+    "switchToLogin": "Already have an account?",
     "email": "Email",
     "password": {
       "label": "Password",
@@ -66,7 +68,7 @@
       "from": "From",
       "to": "To",
       "years": "years",
-      "hint": "Drag the sliders to set your preferred age range"
+      "hint": "Scroll the wheels to set your preferred age range"
     },
     "questionBank": {
       "sections": {

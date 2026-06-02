@@ -5,6 +5,7 @@ import { MessageCircle, Coffee, Mic, Gamepad2, BrainCircuit } from 'lucide-react
 import { generateAvatarGradient } from '../../../utils/imageUtils';
 import { getBlurClass, scrambleName } from '../../../hooks';
 import { isOnline } from '../../../lib/presence';
+import { m, listContainer, listItem } from '../../../lib/motion';
 
 interface MatchesViewProps {
   chats: ChatSession[];
@@ -16,9 +17,9 @@ interface MatchesViewProps {
 export const MatchesView: React.FC<MatchesViewProps> = ({ chats, users, onOpenChat, onOpenDetail }) => {
   const { t } = useTranslation();
   return (
-  <div className="p-6 pb-32 bg-stone-950 min-h-full">
-      <h1 className="text-3xl font-black text-white uppercase tracking-tighter mb-8">{t('matches.title')}</h1>
-      <div className="space-y-4">
+  <div className="px-2 pt-6 pb-32 bg-stone-950 min-h-full">
+      <h1 className="text-3xl font-black text-white uppercase tracking-tighter mb-6">{t('matches.title')}</h1>
+      <m.div className="space-y-4" variants={listContainer} initial="initial" animate="animate">
           {chats.length === 0 ? (
               <div className="py-20 text-center space-y-4 opacity-40">
                   <MessageCircle size={48} className="mx-auto text-stone-700" />
@@ -29,7 +30,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({ chats, users, onOpenCh
               if(!partner) return null;
 
               return (
-                  <div key={chat.id} onClick={() => onOpenChat(partner.id)} className="flex items-center gap-5 p-5 bg-stone-900/40 border border-white/5 rounded-[2.5rem] cursor-pointer hover:bg-stone-900/60 transition-all shadow-xl group relative">
+                  <m.div key={chat.id} variants={listItem} onClick={() => onOpenChat(partner.id)} className="flex items-center gap-5 p-5 bg-stone-900/40 border border-white/5 rounded-[2.5rem] cursor-pointer hover:bg-stone-900/60 transition-all shadow-xl group relative">
                       <div className="relative shrink-0 z-10">
                           <div
                               onClick={(e) => { e.stopPropagation(); onOpenDetail(partner.id); }}
@@ -98,10 +99,10 @@ export const MatchesView: React.FC<MatchesViewProps> = ({ chats, users, onOpenCh
                               {chat.unreadCount}
                           </div>
                       )}
-                  </div>
+                  </m.div>
               );
           })}
-      </div>
+      </m.div>
   </div>
   );
 };

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Turnstile } from 'react-turnstile';
 import type { BoundTurnstileObject } from 'react-turnstile';
-import { ArrowRight, EyeOff, Eye, ShieldCheck, Lock, Mail, Check, X } from 'lucide-react';
+import { EyeOff, Eye, ShieldCheck, Check, X } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { ApiError } from '../../../services/api/client';
 import { passwordChecks } from '../../../lib/validation';
@@ -80,6 +80,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin }) => {
     }
   };
 
+  const switchMode = () => {
+    setIsLogin((v) => !v);
+    setErrorKey(null);
+  };
+
   const checklistRows: { key: keyof typeof checks; ok: boolean }[] = [
     { key: 'length', ok: checks.length },
     { key: 'upper', ok: checks.upper },
@@ -88,175 +93,153 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin }) => {
   ];
 
   return (
-    <div className="h-full w-full bg-stone-950 relative overflow-hidden flex flex-col items-center p-6 md:p-8">
+    <div className="h-full w-full bg-stone-950 relative overflow-x-hidden overflow-y-auto custom-scrollbar flex flex-col px-6 py-8">
       {/* Ambient background glows */}
-      <div className="absolute top-[-10%] right-[-10%] w-[100%] h-[70%] bg-rose-600/10 blur-[120px] pointer-events-none rounded-full animate-pulse-slow" />
-      <div className="absolute bottom-[-10%] left-[-10%] w-[80%] h-[50%] bg-emerald-600/5 blur-[100px] pointer-events-none rounded-full" />
+      <div className="absolute top-[-10%] right-[-15%] w-[85%] h-[50%] bg-rose-600/10 blur-[120px] pointer-events-none rounded-full" />
+      <div className="absolute bottom-[-10%] left-[-15%] w-[70%] h-[40%] bg-rose-900/10 blur-[100px] pointer-events-none rounded-full" />
 
-      <LanguageChooser className="absolute top-4 left-4 z-20" />
+      <LanguageChooser className="absolute top-5 right-5 z-20" />
 
-      {/* Brand / Logo */}
-      <div className="mt-auto mb-6 text-center z-10 animate-fade-in flex flex-col items-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-stone-900 to-stone-950 border border-white/10 shadow-2xl mb-4 relative group overflow-hidden">
-          <div className="absolute inset-0 bg-rose-500/20 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-          <img src="/icons/icon-192.png" alt="Reveal" className="w-16 h-16 object-cover rounded-full relative z-10" />
-        </div>
-        <h1 className="text-4xl font-black text-white uppercase tracking-tighter mb-1">Reveal</h1>
-        <div className="flex items-center gap-2 justify-center">
-          <div className="h-px w-6 bg-stone-800" />
-          <p className="text-stone-500 text-[8px] font-black uppercase tracking-[0.4em]">{t('auth.tagline')}</p>
-          <div className="h-px w-6 bg-stone-800" />
-        </div>
+      {/* Title + form group — vertically centered in the space above the footer */}
+      <div className="relative z-10 flex-1 flex flex-col justify-center">
+      {/* Title — the action is the headline (logo lives on the splash now) */}
+      <div className="mb-10">
+        <h1 className="text-4xl font-black text-white tracking-tight leading-none">
+          {isLogin ? t('auth.login') : t('auth.register')}
+        </h1>
       </div>
 
-      {/* Auth Container */}
-      <div className="w-full max-w-md bg-stone-900/40 backdrop-blur-2xl border border-white/5 rounded-[2.5rem] p-6 md:p-8 shadow-2xl z-10 animate-slide-up relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-rose-500/40 to-transparent" />
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Input
+          variant="underline"
+          type="email"
+          name="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          label={t('auth.email')}
+          placeholder={t('auth.emailPlaceholder')}
+        />
 
-        {/* Mode toggle */}
-        <div className="flex p-1 bg-stone-950/50 rounded-2xl border border-white/5 mb-6">
-          <button
-            onClick={() => {
-              setIsLogin(false);
-              setErrorKey(null);
-            }}
-            className={`flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest rounded-xl transition-all ${!isLogin ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/20' : 'text-stone-500 hover:text-stone-300'}`}
-          >
-            {t('auth.register')}
-          </button>
-          <button
-            onClick={() => {
-              setIsLogin(true);
-              setErrorKey(null);
-            }}
-            className={`flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest rounded-xl transition-all ${isLogin ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/20' : 'text-stone-500 hover:text-stone-300'}`}
-          >
-            {t('auth.login')}
-          </button>
-        </div>
+        <Input
+          variant="underline"
+          type={showPassword ? 'text' : 'password'}
+          name="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onFocus={() => setPasswordFocused(true)}
+          onBlur={() => setPasswordFocused(false)}
+          label={t('auth.password.label')}
+          placeholder="••••••••"
+          rightAdornment={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="text-stone-500 hover:text-rose-400 transition-colors"
+              aria-label={t('auth.password.label')}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          }
+        />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            type="email"
-            name="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            label={t('auth.email')}
-            leftIcon={<Mail size={10} className="text-rose-500/60" />}
-            placeholder={t('auth.emailPlaceholder')}
-          />
+        {/* Live password rule checklist (register only) */}
+        {showChecklist && (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            {checklistRows.map((row) => (
+              <div key={row.key} className="flex items-center gap-2">
+                {row.ok ? (
+                  <Check size={12} className="text-emerald-400 shrink-0" strokeWidth={4} />
+                ) : (
+                  <X size={12} className="text-stone-600 shrink-0" strokeWidth={4} />
+                )}
+                <span className={`text-[10px] font-medium ${row.ok ? 'text-emerald-300' : 'text-stone-500'}`}>
+                  {t(`auth.password.rules.${row.key}`)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
-          <Input
-            type={showPassword ? 'text' : 'password'}
-            name="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onFocus={() => setPasswordFocused(true)}
-            onBlur={() => setPasswordFocused(false)}
-            label={t('auth.password.label')}
-            leftIcon={<Lock size={10} className="text-rose-500/60" />}
-            placeholder="••••••••"
-            rightAdornment={
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="text-stone-600 hover:text-rose-400 transition-colors"
-                aria-label={t('auth.password.label')}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            }
-          />
+        {errorKey && (
+          <div className="flex items-center gap-2 text-rose-300">
+            <X size={14} className="shrink-0" strokeWidth={3} />
+            <p className="text-xs font-medium">{t(`auth.errors.${errorKey}`)}</p>
+          </div>
+        )}
 
-          {/* Live password rule checklist (register only) */}
-          {showChecklist && (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 bg-stone-950/40 border border-white/5 rounded-2xl p-3">
-              {checklistRows.map((row) => (
-                <div key={row.key} className="flex items-center gap-1.5">
-                  {row.ok ? (
-                    <Check size={11} className="text-emerald-400 shrink-0" strokeWidth={4} />
-                  ) : (
-                    <X size={11} className="text-rose-400 shrink-0" strokeWidth={4} />
-                  )}
-                  <span
-                    className={`text-[9px] font-bold uppercase tracking-wide leading-tight ${row.ok ? 'text-emerald-300' : 'text-stone-500'}`}
-                  >
-                    {t(`auth.password.rules.${row.key}`)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+        {!isLogin && (
+          <div className="flex items-start gap-3">
+            <button
+              type="button"
+              onClick={() => setAgreedToTerms(!agreedToTerms)}
+              className={`mt-0.5 min-w-[20px] h-5 rounded-md border flex items-center justify-center transition-all ${agreedToTerms ? 'bg-rose-500 border-rose-400' : 'bg-transparent border-stone-700'}`}
+            >
+              {agreedToTerms && <Check size={12} className="text-white" strokeWidth={4} />}
+            </button>
+            <label
+              className="text-xs text-stone-500 leading-snug select-none cursor-pointer"
+              onClick={() => setAgreedToTerms(!agreedToTerms)}
+            >
+              <Trans i18nKey="auth.agree" components={{ terms: <span className="text-rose-400" /> }} />
+            </label>
+          </div>
+        )}
 
-          {errorKey && (
-            <div className="flex items-center gap-2 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl">
-              <X size={12} className="text-rose-400" strokeWidth={3} />
-              <p className="text-rose-200 text-[10px] font-bold tracking-tight">{t(`auth.errors.${errorKey}`)}</p>
-            </div>
-          )}
+        {/* Cloudflare Turnstile (Managed) — invisible for most users, only
+            challenges suspicious sessions. Submit stays disabled until it
+            produces a token. */}
+        {TURNSTILE_SITE_KEY ? (
+          <div className="flex justify-center pt-1">
+            <Turnstile
+              sitekey={TURNSTILE_SITE_KEY}
+              theme="dark"
+              onVerify={(token, bound) => {
+                turnstileRef.current = bound;
+                setTurnstileToken(token);
+              }}
+              onExpire={() => setTurnstileToken(null)}
+              onError={() => setTurnstileToken(null)}
+            />
+          </div>
+        ) : (
+          <p className="text-center text-[10px] text-amber-400/70 font-medium">{t('auth.captcha.loading')}</p>
+        )}
 
-          {!isLogin && (
-            <div className="flex items-start gap-3 px-1 py-1">
-              <button
-                type="button"
-                onClick={() => setAgreedToTerms(!agreedToTerms)}
-                className={`mt-0.5 min-w-[18px] h-[18px] rounded-md border transition-all flex items-center justify-center ${agreedToTerms ? 'bg-emerald-500 border-emerald-400 shadow-lg shadow-emerald-500/20' : 'bg-stone-950 border-stone-800'}`}
-              >
-                {agreedToTerms && <Check size={10} className="text-white" strokeWidth={4} />}
-              </button>
-              <label
-                className="text-[9px] text-stone-500 leading-tight font-bold uppercase tracking-wider select-none cursor-pointer"
-                onClick={() => setAgreedToTerms(!agreedToTerms)}
-              >
-                <Trans i18nKey="auth.agree" components={{ terms: <span className="text-rose-400" /> }} />
-              </label>
-            </div>
-          )}
+        <Button
+          type="submit"
+          variant="primary"
+          fullWidth
+          loading={loading}
+          disabled={loading || !turnstileToken || (!isLogin && !agreedToTerms)}
+          className="py-4 rounded-2xl text-xs tracking-[0.2em] mt-2"
+        >
+          {isLogin ? t('auth.welcomeBack') : t('auth.startJourney')}
+        </Button>
+      </form>
 
-          {/* Cloudflare Turnstile (Managed) — invisible for most users, only
-              challenges suspicious sessions. Submit stays disabled until it
-              produces a token. */}
-          {TURNSTILE_SITE_KEY ? (
-            <div className="flex justify-center">
-              <Turnstile
-                sitekey={TURNSTILE_SITE_KEY}
-                theme="dark"
-                onVerify={(token, bound) => {
-                  turnstileRef.current = bound;
-                  setTurnstileToken(token);
-                }}
-                onExpire={() => setTurnstileToken(null)}
-                onError={() => setTurnstileToken(null)}
-              />
-            </div>
-          ) : (
-            <p className="text-center text-[9px] text-amber-400/70 font-bold uppercase tracking-wider">
-              {t('auth.captcha.loading')}
-            </p>
-          )}
-
-          <Button
-            type="submit"
-            fullWidth
-            loading={loading}
-            disabled={loading || !turnstileToken || (!isLogin && !agreedToTerms)}
-            className="py-4 mt-2 tracking-[0.2em] group"
-          >
-            <span>{isLogin ? t('auth.welcomeBack') : t('auth.startJourney')}</span>
-            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" strokeWidth={3} />
-          </Button>
-        </form>
       </div>
 
-      {/* Footer */}
-      <div className="mt-6 mb-auto space-y-2 text-center z-10 max-w-xs animate-fade-in delay-500">
-        <div className="flex items-center gap-2 justify-center">
-          <ShieldCheck size={12} className="text-emerald-500/60" />
-          <span className="text-[8px] text-stone-600 font-black uppercase tracking-[0.3em]">{t('auth.encrypted')}</span>
+      {/* Mode switch + trust footer */}
+      <div className="relative z-10 pt-8 space-y-6">
+        <p className="text-center text-sm">
+          <span className="text-stone-500 font-medium">
+            {isLogin ? t('auth.switchToRegister') : t('auth.switchToLogin')}{' '}
+          </span>
+          <button
+            type="button"
+            onClick={switchMode}
+            className="text-rose-400 font-bold hover:text-rose-300 transition-colors"
+          >
+            {isLogin ? t('auth.register') : t('auth.login')}
+          </button>
+        </p>
+
+        <div className="flex items-center justify-center gap-2">
+          <ShieldCheck size={12} className="text-stone-600" />
+          <span className="text-[9px] text-stone-600 font-black uppercase tracking-[0.3em]">{t('auth.encrypted')}</span>
         </div>
-        <p className="text-[8px] text-stone-700 font-bold uppercase tracking-widest leading-relaxed">{t('auth.privacyFirst')}</p>
       </div>
     </div>
   );
