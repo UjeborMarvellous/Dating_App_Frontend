@@ -1,19 +1,15 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, Mic, Eye, EyeOff, User as LucideUser, Coffee, Zap, MapPin, Check, Heart, X } from 'lucide-react';
+import { Sparkles, Mic, Eye, EyeOff, User as LucideUser, Coffee, Zap, MapPin, Check } from 'lucide-react';
 import { UserProfile } from '../../../types';
 import { generateAvatarGradient } from '../../../utils/imageUtils';
 import { scrambleName } from '../../../hooks/useRevealLevel';
-
-export type ProfileCardMode = 'discover' | 'matched';
+import { isOnline } from '../../../lib/presence';
 
 interface ProfileCardProps {
   profile: UserProfile;
-  mode?: ProfileCardMode;
   onViewDetails: (id: string) => void;
   onStartChat: (id: string) => void;
-  onLike?: (id: string) => void | Promise<void>;
-  onPass?: (id: string) => void | Promise<void>;
 }
 
 // Backdrop blur/icon per reveal level. NOTE: these blur values are ProfileCard-specific and
@@ -35,7 +31,7 @@ const getLevelInfo = (level: number) => {
   }
 };
 
-export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, mode = 'discover', onViewDetails, onStartChat, onLike, onPass }) => {
+export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, onViewDetails, onStartChat }) => {
   const { t } = useTranslation();
   const [, setIsHovered] = useState(false);
 
@@ -90,10 +86,14 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, mode = 'disco
           <span className="text-[11px] font-black text-white">{t('discovery.card.match', { percent: profile.matchPercentage })}</span>
         </div>
 
-        {profile.isLowEnergyMode && (
+        {profile.isLowEnergyMode ? (
           <div className="bg-rose-500/20 backdrop-blur-xl px-3 py-1.5 rounded-2xl border border-rose-500/30 flex items-center gap-2 shadow-lg pointer-events-auto animate-pulse">
             <Coffee size={12} className="text-rose-300" />
             <span className="text-[9px] font-black text-rose-100 uppercase tracking-widest">{t('discovery.card.lowEnergy')}</span>
+          </div>
+        ) : isOnline(profile.lastSeen) && (
+          <div className="bg-stone-950/60 backdrop-blur-xl p-2 rounded-full border border-emerald-500/20 shadow-2xl pointer-events-auto">
+            <span className="block w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse" />
           </div>
         )}
       </div>
@@ -164,64 +164,28 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, mode = 'disco
         </div>
 
         <div className="flex gap-3 mt-2">
-          {mode === 'discover' ? (
-            <>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onPass?.(profile.id);
-                }}
-                className="flex-1 py-4 rounded-[1.25rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all backdrop-blur-xl border shadow-2xl active:scale-95 bg-stone-800/40 text-stone-300 border-white/10 hover:bg-stone-800 hover:text-white"
-              >
-                <X size={14} strokeWidth={3} />
-                {t('discovery.actions.pass')}
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onLike?.(profile.id);
-                }}
-                className="flex-1 py-4 rounded-[1.25rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all backdrop-blur-xl border shadow-2xl active:scale-95 bg-rose-500 text-white border-rose-400 shadow-rose-500/20 hover:bg-rose-400"
-              >
-                <Heart size={14} strokeWidth={3} />
-                {t('discovery.actions.like')}
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onViewDetails(profile.id);
-                }}
-                className="p-4 rounded-[1.25rem] bg-stone-800/40 text-stone-400 border border-white/10 hover:bg-stone-800 hover:text-rose-400 transition-all active:scale-90 shadow-2xl"
-              >
-                <LucideUser size={18} />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onStartChat(profile.id);
-                }}
-                className={`flex-1 py-4 rounded-[1.25rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all backdrop-blur-xl border shadow-2xl active:scale-95 ${
-                  currentXp > 0
-                    ? 'bg-rose-500 text-white border-rose-400 shadow-rose-500/20 hover:bg-rose-400'
-                    : 'bg-stone-800/40 text-stone-300 border-white/10 hover:bg-stone-800 hover:text-white'
-                }`}
-              >
-                {currentXp > 0 ? t('discovery.card.continueChat') : t('discovery.card.startChat')}
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onViewDetails(profile.id);
-                }}
-                className="p-4 rounded-[1.25rem] bg-stone-800/40 text-stone-400 border border-white/10 hover:bg-stone-800 hover:text-rose-400 transition-all active:scale-90 shadow-2xl"
-              >
-                <LucideUser size={18} />
-              </button>
-            </>
-          )}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onStartChat(profile.id);
+            }}
+            className={`flex-1 py-4 rounded-[1.25rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all backdrop-blur-xl border shadow-2xl active:scale-95 ${
+              currentXp > 0
+                ? 'bg-rose-500 text-white border-rose-400 shadow-rose-500/20 hover:bg-rose-400'
+                : 'bg-stone-800/40 text-stone-300 border-white/10 hover:bg-stone-800 hover:text-white'
+            }`}
+          >
+            {currentXp > 0 ? t('discovery.card.continueChat') : t('discovery.card.startChat')}
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onViewDetails(profile.id);
+            }}
+            className="p-4 rounded-[1.25rem] bg-stone-800/40 text-stone-400 border border-white/10 hover:bg-stone-800 hover:text-rose-400 transition-all active:scale-90 shadow-2xl"
+          >
+            <LucideUser size={18} />
+          </button>
         </div>
       </div>
     </div>

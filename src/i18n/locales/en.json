@@ -3,7 +3,15 @@
     "register": "Sign up",
     "login": "Sign in",
     "email": "Email",
-    "password": "Password",
+    "password": {
+      "label": "Password",
+      "rules": {
+        "length": "10–128 characters",
+        "upper": "Contains uppercase",
+        "lower": "Contains lowercase",
+        "digit": "Contains digit"
+      }
+    },
     "emailPlaceholder": "name@example.com",
     "agree": "I am 18+ and agree to the <terms>Terms of Use</terms>.",
     "welcomeBack": "Welcome back",
@@ -11,11 +19,17 @@
     "encrypted": "End-to-End Encrypted",
     "privacyFirst": "Privacy comes first.",
     "tagline": "Deep Dating",
+    "captcha": {
+      "loading": "Security check in progress…"
+    },
     "errors": {
       "generic": "Something went wrong.",
       "invalidCredentials": "Email or password incorrect.",
       "emailInUse": "This email is already in use.",
-      "weakPassword": "The password is too weak."
+      "weakPassword": "The password is too weak.",
+      "invalidEmail": "Invalid email address",
+      "captchaFailed": "Captcha failed — please try again",
+      "tooManyAttempts": "Too many attempts — please try again in 15 minutes"
     }
   },
   "nav": {
@@ -272,13 +286,10 @@
     "recommendations": "Recommendations",
     "title": "Discover",
     "subtitle": "Quiet souls near you",
-    "topMatches": "Top Matches",
-    "all": "All",
     "tipTitle": "Tip: Message first!",
     "tipBody": "Chatting raises your Reveal level and unlocks your match's photos.",
-    "emptyTitle": "No profiles",
-    "emptyBody": "We couldn't find matching profiles nearby. Try adjusting your filters.",
-    "disableFilter": "Disable filter",
+    "emptyTitle": "No matches yet",
+    "emptyBody": "There's nobody matching nearby right now. Check back soon.",
     "card": {
       "match": "{{percent}}% Match",
       "lowEnergy": "Quiet mode",
@@ -292,14 +303,6 @@
         "3": "Level 4: Focus",
         "4": "Level 5: Reveal"
       }
-    },
-    "match": {
-      "toastTitle": "It's a match!",
-      "toastBody": "You and {{name}} both liked each other."
-    },
-    "actions": {
-      "like": "Like",
-      "pass": "Pass"
     }
   },
   "profile": {
@@ -446,7 +449,13 @@
       "label": "Audio",
       "locked": "Locked",
       "playing": "Playing",
-      "ready": "Ready"
+      "ready": "Ready",
+      "loading": "Loading",
+      "error": "Error"
+    },
+    "image": {
+      "label": "Image",
+      "error": "Couldn't load image"
     },
     "deepQuestion": {
       "badge": "Deep Question",

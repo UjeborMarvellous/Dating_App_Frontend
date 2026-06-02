@@ -2,19 +2,18 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserProfile } from '../../../types';
 import { ArrowLeft, Star, MapPin, Coffee, Gamepad2, MessageCircle, Lock } from 'lucide-react';
-import { getMatchRadarData } from '../../../services/matchService';
 import { generateAvatarGradient } from '../../../utils/imageUtils';
 import { getBlurClass, scrambleName } from '../../../hooks';
+import { isOnline } from '../../../lib/presence';
 import { CompatibilityChart } from '../../compatibility/CompatibilityChart/CompatibilityChart';
 
 interface ProfileDetailViewProps {
   user: UserProfile;
-  currentUser: UserProfile;
   onBack: () => void;
   onStartChat: () => void;
 }
 
-export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, currentUser, onBack, onStartChat }) => {
+export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, onBack, onStartChat }) => {
   const { t } = useTranslation();
   const hasImage = user.images && user.images.length > 0;
 
@@ -35,9 +34,14 @@ export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, curr
           <div className="absolute top-0 right-0 w-48 h-48 bg-rose-500/10 blur-[80px] rounded-full pointer-events-none" />
 
           <div className="absolute bottom-0 left-0 w-full p-8 pt-20 bg-gradient-to-t from-stone-950 to-transparent">
-              <h1 className={`text-4xl font-black text-white uppercase tracking-tighter mb-1 transition-all duration-700 ${getBlurClass(user.revealLevel, 'name')}`}>
-                  {scrambleName(user.name, user.id, user.revealLevel)}{user.revealLevel >= 2 ? `, ${user.age}` : ''}
-              </h1>
+              <div className="flex items-center gap-3 mb-1">
+                  <h1 className={`text-4xl font-black text-white uppercase tracking-tighter transition-all duration-700 ${getBlurClass(user.revealLevel, 'name')}`}>
+                      {scrambleName(user.name, user.id, user.revealLevel)}{user.revealLevel >= 2 ? `, ${user.age}` : ''}
+                  </h1>
+                  {!user.isLowEnergyMode && isOnline(user.lastSeen) && (
+                      <span className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
+                  )}
+              </div>
               <div className="flex items-center gap-4 mb-3">
                   <div className="flex items-center gap-2 text-rose-400 font-black uppercase tracking-widest text-[10px]">
                       <Star size={12} fill="currentColor" className="animate-pulse" />
@@ -143,7 +147,7 @@ export const ProfileDetailView: React.FC<ProfileDetailViewProps> = ({ user, curr
 
           <div className="bg-stone-900/40 rounded-[2.5rem] p-6 border border-stone-800 shadow-xl overflow-hidden relative">
               <div className="absolute top-[-10%] left-[-10%] w-32 h-32 bg-emerald-500/5 blur-[40px] rounded-full" />
-              <CompatibilityChart data={getMatchRadarData(currentUser, user)} />
+              <CompatibilityChart data={user.compatRadar ?? []} />
           </div>
 
           <div className="pt-2 pb-10">

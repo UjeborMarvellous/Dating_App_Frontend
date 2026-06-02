@@ -16,15 +16,10 @@ import {
 } from '../services/api/profile';
 import { ApiError } from '../services/api/client';
 import { fetchPhotoBlobUrl, revokePhotoBlobUrl } from '../services/api/photos';
+import { uploadMedia } from '../services/api/media';
 import {
-  apiCandidateToUserProfile,
-  getDiscoveryPage,
-  type ApiDiscoveryCandidate,
-} from '../services/api/discovery';
-import {
-  likeUser,
+  getMatch,
   listMatches,
-  passUser,
   type ApiMatchListItem,
 } from '../services/api/matches';
 import { sendHeartbeat } from '../services/api/presence';
@@ -83,19 +78,15 @@ interface AppDataContextValue {
   // State
   currentUser: UserProfile;
   users: UserProfile[];
-  discoveryCandidates: UserProfile[];
-  discoveryLoading: boolean;
   chats: ChatSession[];
   selectedUserId: string | null;
   view: ViewState;
   appLoading: boolean;
-  filterMatches: boolean;
   profileReturnView: ViewState;
   showSettings: boolean;
   // Navigation
   setView: (view: ViewState) => void;
   setShowSettings: (open: boolean) => void;
-  setFilterMatches: (value: boolean) => void;
   openDetail: (userId: string, returnView: ViewState) => void;
   /** Leave the active chat and return to the matches list, clearing the selection. */
   closeChat: () => void;
@@ -106,11 +97,8 @@ interface AppDataContextValue {
   handleOnboardingComplete: (answers: Record<string, any>) => Promise<void>;
   handleUpdateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   handleOpenChat: (partnerId: string) => Promise<void>;
-  handleSendMessage: (text: string, type?: MessageType, metadata?: any) => Promise<number | undefined>;
+  handleSendMessage: (text: string | Blob, type?: MessageType, metadata?: any) => Promise<number | undefined>;
   handleUpdateMessage: (messageId: string, updates: Partial<Message['metadata']>) => Promise<void>;
-  loadDiscovery: () => Promise<void>;
-  handleLike: (targetUserId: string) => Promise<{ matched: boolean }>;
-  handlePass: (targetUserId: string) => Promise<void>;
   isPartnerTyping: boolean;
   setPartnerTyping: (isTyping: boolean) => void;
   unmatchedToast: string | null;
@@ -125,13 +113,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [showSettings, setShowSettings] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile>(INITIAL_USER_PROFILE);
   const [users, setUsers] = useState<UserProfile[]>([]);
-  const [discoveryCandidates, setDiscoveryCandidates] = useState<UserProfile[]>([]);
-  const [, setDiscoveryCursor] = useState<string | null>(null);
-  const [discoveryLoading, setDiscoveryLoading] = useState(false);
   const [chats, setChats] = useState<ChatSession[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [appLoading, setAppLoading] = useState(true);
-  const [filterMatches, setFilterMatches] = useState(true);
   const [profileReturnView, setProfileReturnView] = useState<ViewState>('home');
 
   // Track the most-recently-rendered blob URLs so we can revoke them when photos change /
@@ -140,8 +124,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Parallel to photoBlobUrlsRef — same index, same photo. Lets us resolve blob URL → photo ID
   // for delete-on-replace without a server round-trip.
   const photoIdsRef = useRef<string[]>([]);
-  // Discovery candidate photo blob URLs — revoked on refresh / logout / unmount.
-  const discoveryPhotoBlobUrlsRef = useRef<string[]>([]);
 
   // Chat WebSocket state — single active socket at a time, keyed by matchId.
   const chatSocketRef = useRef<ChatSocket | null>(null);
@@ -159,11 +141,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const selectedUserIdRef = useRef<string | null>(null);
   const viewRef = useRef<ViewState>('auth');
   const currentUserIdRef = useRef<string>('');
-
-  const revokeDiscoveryPhotos = (): void => {
-    discoveryPhotoBlobUrlsRef.current.forEach(revokePhotoBlobUrl);
-    discoveryPhotoBlobUrlsRef.current = [];
-  };
 
   const installPhotos = (urls: string[], ids: string[]): string[] => {
     photoBlobUrlsRef.current.forEach(revokePhotoBlobUrl);
@@ -220,13 +197,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
           setView('onboarding');
         }
         if (profileLoaded && !cancelled) {
-          loadDiscovery();
           loadMatches();
         }
       } else {
         installPhotos([], []);
-        revokeDiscoveryPhotos();
-        setDiscoveryCandidates([]);
         setUsers([]);
         setChats([]);
         setView('auth');
@@ -242,8 +216,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => () => {
     photoBlobUrlsRef.current.forEach(revokePhotoBlobUrl);
     photoBlobUrlsRef.current = [];
-    discoveryPhotoBlobUrlsRef.current.forEach(revokePhotoBlobUrl);
-    discoveryPhotoBlobUrlsRef.current = [];
   }, []);
 
   // Sync state refs so envelope handlers see current selection/view/user.
@@ -271,77 +243,47 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => clearInterval(interval);
   }, [currentUser.id, authUser]);
 
-  // Per-view refresh: discovery on Home, match list on Matches/Chat.
+  // Per-view refresh: Home, Matches, and Chat are all match-backed now (the
+  // swipe/discovery surface is gone — Home browses your auto-matches).
   useEffect(() => {
     if (!authUser) return;
-    if (view === 'home') {
-      loadDiscovery();
-    } else if (view === 'matches' || view === 'chat') {
+    if (view === 'home' || view === 'matches' || view === 'chat') {
       loadMatches();
     }
   }, [view, authUser]);
 
-  // Polling for chat partner profile only (presence/bio/etc)
+  // App-wide partner presence: as long as the user has at least one match, poll every distinct
+  // partner's last_seen_at on a 30s cadence — not just the open chat — so the green dot is live on
+  // the Matches list and profile views too. `last_seen_at` is epoch SECONDS; convert to ms for the
+  // FE's Date.now()-based comparison.
   useEffect(() => {
-    if (!authUser || view !== 'chat' || !selectedUserId) return;
+    if (!authUser) return;
+    const partnerIds = Array.from(new Set(chats.map((c) => c.partnerId)));
+    if (partnerIds.length === 0) return;
 
-    const pollPartner = async () => {
-        try {
-            const partnerProfile = await getPublicProfile(selectedUserId);
-            if (partnerProfile) {
-                setUsers(prev => prev.map(u =>
-                    u.id === partnerProfile.user_id
-                        ? { ...u, lastSeen: partnerProfile.last_seen_at ?? u.lastSeen }
-                        : u
-                ));
-            }
-        } catch (e) {}
+    let cancelled = false;
+    const pollPartners = async () => {
+      const results = await Promise.all(
+        partnerIds.map((id) => getPublicProfile(id).catch(() => null)),
+      );
+      if (cancelled) return;
+      const seenById = new Map<string, number>();
+      for (const p of results) {
+        if (p && p.last_seen_at != null) seenById.set(p.user_id, p.last_seen_at * 1000);
+      }
+      if (seenById.size === 0) return;
+      setUsers((prev) =>
+        prev.map((u) => (seenById.has(u.id) ? { ...u, lastSeen: seenById.get(u.id) } : u)),
+      );
     };
 
-    const interval = setInterval(pollPartner, 30000);
-    return () => clearInterval(interval);
-  }, [view, selectedUserId, authUser]);
-
-  const loadDiscovery = async (): Promise<void> => {
-    setDiscoveryLoading(true);
-    try {
-      const page = await getDiscoveryPage();
-      const candidates = page.candidates;
-      const photoUrls: (string | null)[] = [];
-      const collectedUrls: string[] = [];
-      for (const cand of candidates) {
-        if (!cand.primary_photo_id) {
-          photoUrls.push(null);
-          continue;
-        }
-        try {
-          const url = await fetchPhotoBlobUrl(cand.primary_photo_id);
-          photoUrls.push(url);
-          collectedUrls.push(url);
-        } catch {
-          photoUrls.push(null);
-        }
-      }
-      revokeDiscoveryPhotos();
-      discoveryPhotoBlobUrlsRef.current = collectedUrls;
-      const mapped = candidates.map((c: ApiDiscoveryCandidate, i: number) =>
-        apiCandidateToUserProfile(c, photoUrls[i]),
-      );
-      setDiscoveryCandidates(mapped);
-      setDiscoveryCursor(page.nextCursor);
-      setUsers((prev) => {
-        const map = new Map(prev.map((u) => [u.id, u] as const));
-        for (const u of mapped) {
-          if (!map.has(u.id)) map.set(u.id, u);
-        }
-        return Array.from(map.values());
-      });
-    } catch (e) {
-      console.error('loadDiscovery failed:', e);
-    } finally {
-      setDiscoveryLoading(false);
-    }
-  };
+    pollPartners();
+    const interval = setInterval(pollPartners, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [authUser, chats.map((c) => c.partnerId).sort().join(',')]);
 
   const loadMatches = async (): Promise<ApiMatchListItem[]> => {
     try {
@@ -368,7 +310,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
           traits: [],
           interests: [],
           socialBattery: 50,
-          matchPercentage: 100,
+          // Server-computed compatibility (0-100). Drives the "% match" badge +
+          // the Home grid ordering. No client-side scoring (answers are encrypted).
+          matchPercentage: m.compat_score,
           revealLevel: m.level,
           currentXp: m.xp,
           matchId: m.id,
@@ -402,30 +346,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       console.error('loadMatches failed:', e);
       return [];
     }
-  };
-
-  const handleLike = async (targetUserId: string): Promise<{ matched: boolean }> => {
-    try {
-      const res = await likeUser(targetUserId);
-      setDiscoveryCandidates((prev) => prev.filter((u) => u.id !== targetUserId));
-      const matched = res.match.status === 'matched';
-      if (matched) {
-        await loadMatches();
-      }
-      return { matched };
-    } catch (e) {
-      console.error('handleLike failed:', e);
-      return { matched: false };
-    }
-  };
-
-  const handlePass = async (targetUserId: string): Promise<void> => {
-    try {
-      await passUser(targetUserId);
-    } catch (e) {
-      console.error('handlePass failed:', e);
-    }
-    setDiscoveryCandidates((prev) => prev.filter((u) => u.id !== targetUserId));
   };
 
   const handleLogout = async () => {
@@ -747,13 +667,27 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const handleSendMessage = async (
-    text: string,
+    text: string | Blob,
     type: MessageType = 'text',
     metadata?: any,
   ): Promise<number | undefined> => {
     if (!selectedUserId || !authUser) return undefined;
     const matchId = activeMatchIdRef.current;
     if (!matchId) return undefined;
+
+    // For audio/image the caller now hands us a Blob. Upload it FIRST so the message body is the
+    // R2 storage key the ChatRoom DO expects (it rejects media bodies that aren't `chats/media/`).
+    // The upload also gives us nothing to play locally, so we keep a same-blob object URL on the
+    // optimistic message's metadata for instant self-playback (no server round-trip for our own).
+    let body: string;
+    let localBlobUrl: string | undefined;
+    if ((type === 'audio' || type === 'image') && text instanceof Blob) {
+      const { storage_key } = await uploadMedia(text, type);
+      body = storage_key;
+      localBlobUrl = URL.createObjectURL(text);
+    } else {
+      body = text as string;
+    }
 
     const clientId =
       typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -767,10 +701,11 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const newMessage: Message = {
       id: optimisticId,
       senderId: meId,
-      text,
+      text: body,
       timestamp: ts,
       type,
-      metadata: outboundMetadata,
+      // localBlobUrl stays client-only — it is NOT sent over the socket.
+      metadata: localBlobUrl ? { ...outboundMetadata, localBlobUrl } : outboundMetadata,
     };
     pendingClientIdsRef.current.set(clientId, optimisticId);
 
@@ -792,7 +727,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
 
     const kind = type as SendableKind;
-    chatSocketRef.current?.send(kind, text, outboundMetadata);
+    chatSocketRef.current?.send(kind, body, outboundMetadata);
 
     // Animation XP comes from the local table so the +XP toast can fire
     // before the server's xp envelope round-trips. Server is authoritative
@@ -855,6 +790,24 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setSelectedUserId(userId);
     setProfileReturnView(returnView);
     setView('detail');
+
+    // Pull the server-computed compatibility radar + score for this match so the
+    // detail view's chart reads real data (partner answers are encrypted at rest,
+    // so the FE can no longer compute it). Fire-and-forget; the chart tolerates an
+    // empty dataset until it lands.
+    const matchId = users.find((u) => u.id === userId)?.matchId;
+    if (!matchId) return;
+    getMatch(matchId)
+      .then((detail) => {
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.id === userId
+              ? { ...u, compatRadar: detail.match.compat_radar, matchPercentage: detail.match.compat_score }
+              : u,
+          ),
+        );
+      })
+      .catch((e) => console.error('getMatch failed:', e));
   };
 
   const closeChat = () => {
@@ -875,18 +828,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const value: AppDataContextValue = {
     currentUser,
     users,
-    discoveryCandidates,
-    discoveryLoading,
     chats,
     selectedUserId,
     view,
     appLoading,
-    filterMatches,
     profileReturnView,
     showSettings,
     setView,
     setShowSettings,
-    setFilterMatches,
     openDetail,
     closeChat,
     beginLoading,
@@ -896,9 +845,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     handleOpenChat,
     handleSendMessage,
     handleUpdateMessage,
-    loadDiscovery,
-    handleLike,
-    handlePass,
     isPartnerTyping,
     setPartnerTyping,
     unmatchedToast,

@@ -4,6 +4,7 @@ import { ChatSession, UserProfile, MessageType, ChallengeOption } from '../../..
 import { Send, Sparkles, ArrowLeft, Mic, Plus, BrainCircuit, Gamepad2, X, Loader, ShieldAlert, Zap, Square, Mail, Camera, Upload } from 'lucide-react';
 import { generateIceBreaker, generateDeepQuestionOptions, generateChallengeOptions } from '../../../services/matchService';
 import { generateAvatarGradient } from '../../../utils/imageUtils';
+import { isOnline } from '../../../lib/presence';
 import { MessageItem } from '../MessageItem/MessageItem';
 
 // --- Main Component ---
@@ -13,7 +14,7 @@ interface ChatInterfaceProps {
   partner: UserProfile;
   currentUser: UserProfile;
   onBack: () => void;
-  onSendMessage: (text: string, type: MessageType, metadata?: any) => Promise<number | undefined>;
+  onSendMessage: (text: string | Blob, type: MessageType, metadata?: any) => Promise<number | undefined>;
   onUpdateMessage?: (messageId: string, updates: any) => void;
   chatXp: number;
   chatLevel: number;
@@ -214,14 +215,18 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
       }
   };
 
-  const handleChallengeAction = async (msgId: string, action: 'complete' | 'verify', mediaData?: string) => {
+  const handleChallengeAction = async (msgId: string, action: 'complete' | 'verify', mediaData?: Blob | string) => {
       if (!onUpdateMessage) return;
       try {
           if (action === 'complete') {
               const updates: any = { challengeStatus: 'completed' };
               if (mediaData) {
-                  // Store the proof in the generic 'proof' field
-                  updates.proof = mediaData;
+                  // Store the proof in the generic 'proof' field. Image/audio proofs arrive as a
+                  // Blob now (FileReader dropped) — wrap as an object URL so the player/viewer can
+                  // render it; text proofs are still a plain string. NB: challenge-proof delivery
+                  // to the partner (proof_storage_key) remains the Phase 7 parked item — this is
+                  // local optimistic rendering only.
+                  updates.proof = mediaData instanceof Blob ? URL.createObjectURL(mediaData) : mediaData;
               }
               await onUpdateMessage(msgId, updates);
           } else if (action === 'verify') {
@@ -240,11 +245,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
       input.onchange = (e: any) => {
           const file = e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.readAsDataURL(file);
-          reader.onload = () => {
-              handleChallengeAction(msgId, 'complete', reader.result as string);
-          };
+          handleChallengeAction(msgId, 'complete', file);
       };
       input.click();
   };
@@ -253,26 +254,27 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'audio/*';
-      input.onchange = (e: any) => {
+      input.onchange = async (e: any) => {
           const file = e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.readAsDataURL(file);
-          reader.onload = async () => {
-              const audioData = reader.result as string;
-              if (msgId) {
-                await handleChallengeAction(msgId, 'complete', audioData);
-              } else {
-                setIsProcessingAudio(true);
-                const result = await onSendMessage(audioData, 'audio');
-                if (typeof result === 'number' && result > 0) {
-                  triggerXpAnimation(result);
-                }
-                setIsProcessingAudio(false);
-                setActionMenuOpen(false);
+          if (msgId) {
+            await handleChallengeAction(msgId, 'complete', file);
+          } else {
+            setIsProcessingAudio(true);
+            try {
+              const result = await onSendMessage(file, 'audio');
+              if (typeof result === 'number' && result > 0) {
+                triggerXpAnimation(result);
               }
-              setRecordingError(false);
-          };
+            } catch (err) {
+              console.error("Failed to send uploaded audio:", err);
+              alert(t('chat.alerts.sendVoiceFailed'));
+            } finally {
+              setIsProcessingAudio(false);
+              setActionMenuOpen(false);
+            }
+          }
+          setRecordingError(false);
       };
       input.click();
   };
@@ -347,29 +349,24 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
               }
 
               setIsProcessingAudio(true);
-              const reader = new FileReader();
-              reader.readAsDataURL(audioBlob);
-              reader.onloadend = async () => {
-                  const audioData = reader.result as string;
-
-                  try {
-                      if (targetChallengeId) {
-                          // IT'S A CHALLENGE PROOF: Update existing message
-                          await handleChallengeAction(targetChallengeId, 'complete', audioData);
-                      } else {
-                          // IT'S A NORMAL VOICE MESSAGE: Send as new message
-                          const result = await onSendMessage(audioData, 'audio');
-                          if (typeof result === 'number' && result > 0) {
-                            triggerXpAnimation(result);
-                          }
+              try {
+                  if (targetChallengeId) {
+                      // IT'S A CHALLENGE PROOF: update existing message with the raw Blob.
+                      await handleChallengeAction(targetChallengeId, 'complete', audioBlob);
+                  } else {
+                      // IT'S A NORMAL VOICE MESSAGE: hand the Blob to the sender, which uploads it
+                      // to R2 and sends the storage key over the socket.
+                      const result = await onSendMessage(audioBlob, 'audio');
+                      if (typeof result === 'number' && result > 0) {
+                        triggerXpAnimation(result);
                       }
-                  } catch (err) {
-                      console.error("Error processing recording:", err);
-                      alert(t('chat.alerts.sendVoiceFailed'));
-                  } finally {
-                      setIsProcessingAudio(false);
                   }
-              };
+              } catch (err) {
+                  console.error("Error processing recording:", err);
+                  alert(t('chat.alerts.sendVoiceFailed'));
+              } finally {
+                  setIsProcessingAudio(false);
+              }
               stream.getTracks().forEach(t => t.stop());
           };
 
@@ -426,7 +423,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   const currentXp = chatXp;
   const currentLevel = chatLevel;
-  const status = partner.isLowEnergyMode ? { text: t('chat.status.quietMode'), color: "text-rose-400", dot: "bg-rose-500" } : (partner.lastSeen && (Date.now() - partner.lastSeen < 35000) ? { text: t('chat.status.online'), color: "text-emerald-400", dot: "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" } : { text: t('chat.status.offline'), color: "text-stone-600", dot: "bg-stone-700" });
+  const status = partner.isLowEnergyMode ? { text: t('chat.status.quietMode'), color: "text-rose-400", dot: "bg-rose-500" } : (isOnline(partner.lastSeen) ? { text: t('chat.status.online'), color: "text-emerald-400", dot: "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" } : { text: t('chat.status.offline'), color: "text-stone-600", dot: "bg-stone-700" });
 
   const thresholds = [0, 100, 250, 450, 700];
   const nextThreshold = currentLevel >= 4 ? 700 : thresholds[currentLevel + 1];

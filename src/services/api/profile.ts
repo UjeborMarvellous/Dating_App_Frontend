@@ -151,7 +151,8 @@ export const apiProfileToUserProfile = (api: ApiProfile, photoBlobUrls: string[]
     lookingFor: api.looking_for,
     queerMode: api.queer_mode,
     onboardingAnswers,
-    lastSeen: api.last_seen_at ?? undefined,
+    // API `last_seen_at` is epoch SECONDS; the FE compares lastSeen against Date.now() (ms).
+    lastSeen: api.last_seen_at != null ? api.last_seen_at * 1000 : undefined,
   };
 };
 

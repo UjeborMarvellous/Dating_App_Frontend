@@ -3,7 +3,15 @@
     "register": "Registrieren",
     "login": "Anmelden",
     "email": "Email",
-    "password": "Passwort",
+    "password": {
+      "label": "Passwort",
+      "rules": {
+        "length": "10–128 Zeichen",
+        "upper": "Großbuchstabe enthalten",
+        "lower": "Kleinbuchstabe enthalten",
+        "digit": "Ziffer enthalten"
+      }
+    },
     "emailPlaceholder": "name@beispiel.de",
     "agree": "Ich bin 18+ und stimme den <terms>Nutzungsbedingungen</terms> zu.",
     "welcomeBack": "Willkommen zurück",
@@ -11,11 +19,17 @@
     "encrypted": "End-to-End Verschlüsselt",
     "privacyFirst": "Privatsphäre steht an erster Stelle.",
     "tagline": "Deep Dating",
+    "captcha": {
+      "loading": "Sicherheitsprüfung läuft…"
+    },
     "errors": {
       "generic": "Ein Fehler ist aufgetreten.",
       "invalidCredentials": "Email oder Passwort falsch.",
       "emailInUse": "Diese Email wird bereits verwendet.",
-      "weakPassword": "Das Passwort ist zu schwach."
+      "weakPassword": "Das Passwort ist zu schwach.",
+      "invalidEmail": "Ungültige E-Mail-Adresse",
+      "captchaFailed": "Captcha fehlgeschlagen — bitte erneut versuchen",
+      "tooManyAttempts": "Zu viele Versuche — bitte in 15 Minuten erneut versuchen"
     }
   },
   "nav": {
@@ -272,13 +286,10 @@
     "recommendations": "Empfehlungen",
     "title": "Entdecken",
     "subtitle": "Ruhige Seelen in deiner Nähe",
-    "topMatches": "Top Matches",
-    "all": "Alle",
     "tipTitle": "Tipp: Schreib zuerst!",
     "tipBody": "Durch Chats erhöhst du dein Reveal-Level und schaltest die Bilder deines Gegenübers frei.",
-    "emptyTitle": "Keine Profile",
-    "emptyBody": "Wir konnten keine passenden Profile in deinem Umkreis finden. Probiere es mit anderen Filtern.",
-    "disableFilter": "Filter deaktivieren",
+    "emptyTitle": "Noch keine Matches",
+    "emptyBody": "Aktuell gibt es niemanden in deiner Nähe, der zu dir passt. Schau später wieder vorbei.",
     "card": {
       "match": "{{percent}}% Match",
       "lowEnergy": "Ruhemodus",
@@ -292,14 +303,6 @@
         "3": "Level 4: Fokus",
         "4": "Level 5: Reveal"
       }
-    },
-    "match": {
-      "toastTitle": "Es ist ein Match!",
-      "toastBody": "Du und {{name}} habt euch gegenseitig geliked."
-    },
-    "actions": {
-      "like": "Mögen",
-      "pass": "Weiter"
     }
   },
   "profile": {
@@ -446,7 +449,13 @@
       "label": "Audio",
       "locked": "Gesperrt",
       "playing": "Spielt",
-      "ready": "Bereit"
+      "ready": "Bereit",
+      "loading": "Lädt",
+      "error": "Fehler"
+    },
+    "image": {
+      "label": "Bild",
+      "error": "Bild konnte nicht geladen werden"
     },
     "deepQuestion": {
       "badge": "Deep Question",

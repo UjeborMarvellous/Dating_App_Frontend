@@ -33,6 +33,10 @@ export interface UserProfile {
   isLowEnergyMode?: boolean;
   lastSeen?: number; // Timestamp of last activity
   matchId?: string; // Server match UUID (only set for matched partners)
+  // Server-provided compatibility radar (5 categories), loaded lazily when the
+  // detail view opens. Replaces the old client-side getMatchRadarData call —
+  // partner answers are encrypted at rest, so scoring happens on the server.
+  compatRadar?: { subject: string; value: number; fullMark: number }[];
 }
 
 export interface UserRelationship {

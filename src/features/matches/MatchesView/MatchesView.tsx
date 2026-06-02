@@ -4,6 +4,7 @@ import { UserProfile, ChatSession } from '../../../types';
 import { MessageCircle, Coffee, Mic, Gamepad2, BrainCircuit } from 'lucide-react';
 import { generateAvatarGradient } from '../../../utils/imageUtils';
 import { getBlurClass, scrambleName } from '../../../hooks';
+import { isOnline } from '../../../lib/presence';
 
 interface MatchesViewProps {
   chats: ChatSession[];
@@ -29,14 +30,19 @@ export const MatchesView: React.FC<MatchesViewProps> = ({ chats, users, onOpenCh
 
               return (
                   <div key={chat.id} onClick={() => onOpenChat(partner.id)} className="flex items-center gap-5 p-5 bg-stone-900/40 border border-white/5 rounded-[2.5rem] cursor-pointer hover:bg-stone-900/60 transition-all shadow-xl group relative">
-                      <div
-                          onClick={(e) => { e.stopPropagation(); onOpenDetail(partner.id); }}
-                          className="w-16 h-16 rounded-[1.5rem] overflow-hidden border-2 border-white/10 shadow-lg group-hover:scale-105 transition-transform relative z-10"
-                      >
-                          {(partner.images || []).length > 0 ? (
-                              <img src={partner.images[0]} className={`w-full h-full object-cover transition-all duration-500 ${getBlurClass(partner.revealLevel, 'backdropMedium')}`} />
-                          ) : (
-                              <div className="w-full h-full opacity-30" style={{ background: generateAvatarGradient(partner.name || 'User') }} />
+                      <div className="relative shrink-0 z-10">
+                          <div
+                              onClick={(e) => { e.stopPropagation(); onOpenDetail(partner.id); }}
+                              className="w-16 h-16 rounded-[1.5rem] overflow-hidden border-2 border-white/10 shadow-lg group-hover:scale-105 transition-transform"
+                          >
+                              {(partner.images || []).length > 0 ? (
+                                  <img src={partner.images[0]} className={`w-full h-full object-cover transition-all duration-500 ${getBlurClass(partner.revealLevel, 'backdropMedium')}`} />
+                              ) : (
+                                  <div className="w-full h-full opacity-30" style={{ background: generateAvatarGradient(partner.name || 'User') }} />
+                              )}
+                          </div>
+                          {!partner.isLowEnergyMode && isOnline(partner.lastSeen) && (
+                              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-stone-900 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
                           )}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -45,12 +51,8 @@ export const MatchesView: React.FC<MatchesViewProps> = ({ chats, users, onOpenCh
                                   <h3 className={`text-white font-black text-base tracking-tight transition-all duration-700 ${getBlurClass(partner.revealLevel, 'nameSmall')}`}>
                                       {scrambleName(partner.name, partner.id, partner.revealLevel)}
                                   </h3>
-                                  {partner.isLowEnergyMode ? (
+                                  {partner.isLowEnergyMode && (
                                       <Coffee size={14} className="text-rose-400 animate-pulse" />
-                                  ) : (
-                                      partner.lastSeen && (Date.now() - partner.lastSeen < 35000) && (
-                                          <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.4)] animate-pulse" />
-                                      )
                                   )}
                               </div>
                               <span className="text-[10px] text-stone-600 font-black uppercase tracking-tighter">{new Date(chat.lastActive).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>

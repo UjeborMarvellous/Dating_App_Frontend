@@ -22,10 +22,14 @@ interface MeResponse {
   onboardingDone: boolean;
 }
 
-export async function register(email: string, password: string): Promise<AuthSession> {
+export async function register(
+  email: string,
+  password: string,
+  turnstileToken: string,
+): Promise<AuthSession> {
   const res = await apiFetch<AuthIssueResponse>('/auth/register', {
     method: 'POST',
-    body: { email, password },
+    body: { email, password, turnstile_token: turnstileToken },
   });
   setToken(res.token);
   return {
@@ -34,10 +38,14 @@ export async function register(email: string, password: string): Promise<AuthSes
   };
 }
 
-export async function login(email: string, password: string): Promise<AuthSession> {
+export async function login(
+  email: string,
+  password: string,
+  turnstileToken: string,
+): Promise<AuthSession> {
   const res = await apiFetch<AuthIssueResponse>('/auth/login', {
     method: 'POST',
-    body: { email, password },
+    body: { email, password, turnstile_token: turnstileToken },
   });
   setToken(res.token);
   // /auth/login only returns the user stub; /auth/me carries onboardingDone + email_verified.

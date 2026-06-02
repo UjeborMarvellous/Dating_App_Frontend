@@ -1,9 +1,11 @@
 import React from 'react';
 import { AudioMessage } from '../AudioMessage/AudioMessage';
+import { ImageMessage } from '../ImageMessage/ImageMessage';
 import { DeepQuestionMessage } from '../DeepQuestionMessage/DeepQuestionMessage';
 import { ChallengeMessage } from '../ChallengeMessage/ChallengeMessage';
 
 const MemoizedAudioMessage = React.memo(AudioMessage);
+const MemoizedImageMessage = React.memo(ImageMessage);
 const MemoizedDeepQuestionMessage = React.memo(DeepQuestionMessage);
 
 // Optimized Message Item Component
@@ -13,6 +15,7 @@ export const MessageItem = React.memo(({ msg, isMe, onAnswer, onSkip, onChalleng
     const renderContent = () => {
         switch(msg.type) {
             case 'audio': return <MemoizedAudioMessage msg={msg} isMe={isMe} />;
+            case 'image': return <MemoizedImageMessage msg={msg} isMe={isMe} />;
             case 'deep_question': return <MemoizedDeepQuestionMessage msg={msg} isMe={isMe} onAnswer={onAnswer} onSkip={onSkip} />;
             case 'challenge':
                 return (

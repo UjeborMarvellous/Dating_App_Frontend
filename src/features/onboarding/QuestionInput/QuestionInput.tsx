@@ -278,7 +278,9 @@ export const QuestionInput: React.FC<QuestionInputProps> = ({ question, answers,
     }
     case 'range': {
       const isDistance = question.id === 'loc_distance';
-      const range = answers[question.id] || (isDistance ? 50 : { min: question.min || 18, max: question.max || 99 });
+      // `??` not `||`: loc_distance stores 0 for "All of Germany", and 0 is falsy — `||` would
+      // spuriously fall back to 50 and the toggle would never read as selected.
+      const range = answers[question.id] ?? (isDistance ? 50 : { min: question.min || 18, max: question.max || 99 });
 
       if (isDistance) {
         const isUnlimited = range === 0;

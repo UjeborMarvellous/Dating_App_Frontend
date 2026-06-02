@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ArrowLeft, Sparkles, MapPin, LogOut, Heart, Zap, Shield, Compass, BrainCircuit, MessageSquareText, Info } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Sparkles, MapPin, Heart, Zap, Shield, Compass, BrainCircuit, MessageSquareText, Info } from 'lucide-react';
 import { ONBOARDING_STEPS, DEFAULT_ONBOARDING_ANSWERS } from '../../../constants';
-import { useAuth } from '../../../context/AuthContext';
 import { QuestionInput } from '../QuestionInput/QuestionInput';
 import { Tooltip } from '../../../components';
 
@@ -12,7 +11,6 @@ interface OnboardingProps {
 
 export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
   const { t } = useTranslation();
-  const { logout } = useAuth();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, any>>(DEFAULT_ONBOARDING_ANSWERS);
   const [, setDirection] = useState<'forward' | 'backward'>('forward');
@@ -27,10 +25,6 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
       scrollRef.current.scrollTop = 0;
     }
   }, [currentStepIndex]);
-
-  const handleLogout = () => {
-    logout().catch((err) => console.error('Error signing out:', err));
-  };
 
   const handleAnswer = (questionId: string, value: any) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
@@ -131,12 +125,6 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
             </div>
             <h2 className="text-xs font-black text-white uppercase tracking-[0.1em]">{t(currentSection.title)}</h2>
           </div>
-          <button
-            onClick={handleLogout}
-            className="p-3 bg-stone-900 border border-white/5 text-stone-500 hover:text-rose-400 rounded-2xl transition-all active:scale-90 shadow-xl"
-          >
-            <LogOut size={18} />
-          </button>
         </div>
         <div className="h-1.5 w-full bg-stone-900 rounded-full overflow-hidden border border-white/5 p-0.5">
           <div

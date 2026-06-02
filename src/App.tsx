@@ -50,17 +50,14 @@ export default function App() {
   const {
     currentUser,
     users,
-    discoveryCandidates,
     chats,
     selectedUserId,
     view,
     appLoading,
-    filterMatches,
     profileReturnView,
     showSettings,
     setView,
     setShowSettings,
-    setFilterMatches,
     openDetail,
     closeChat,
     beginLoading,
@@ -70,8 +67,6 @@ export default function App() {
     handleOpenChat,
     handleSendMessage,
     handleUpdateMessage,
-    handleLike,
-    handlePass,
     isPartnerTyping,
     setPartnerTyping,
     unmatchedToast,
@@ -94,6 +89,12 @@ export default function App() {
   }
 
   const detailUser = view === 'detail' ? users.find(u => u.id === selectedUserId) : undefined;
+  // Home now browses the user's auto-matches as a profile-card grid, sorted by
+  // the server's compatibility score (highest first). The swipe/discovery
+  // surface is gone (Block 3 — like/pass reverted to server-side auto-match).
+  const homeMatches = users
+    .filter(u => u.matchId)
+    .sort((a, b) => (b.matchPercentage ?? 0) - (a.matchPercentage ?? 0));
 
   return (
     <div className="h-screen w-full bg-stone-950 relative overflow-hidden flex flex-col">
@@ -108,11 +109,10 @@ export default function App() {
       <div className={`flex-1 relative ${['home', 'matches', 'profile', 'detail'].includes(view) ? 'overflow-y-auto custom-scrollbar' : 'overflow-hidden'}`}>
         {view === 'auth' && <AuthScreen onLogin={beginLoading} />}
         {view === 'onboarding' && <Onboarding onComplete={handleOnboardingComplete} />}
-        {view === 'home' && <DiscoveryView users={discoveryCandidates} points={0} onViewDetails={(id) => openDetail(id, 'home')} onStartChat={handleOpenChat} onLike={handleLike} onPass={handlePass} filterMatches={filterMatches} onToggleFilter={() => setFilterMatches(!filterMatches)} />}
+        {view === 'home' && <DiscoveryView users={homeMatches} onViewDetails={(id) => openDetail(id, 'home')} onStartChat={handleOpenChat} />}
         {view === 'detail' && detailUser && (
           <ProfileDetailView
             user={detailUser}
-            currentUser={currentUser}
             onBack={() => setView(profileReturnView)}
             onStartChat={() => handleOpenChat(selectedUserId!)}
           />

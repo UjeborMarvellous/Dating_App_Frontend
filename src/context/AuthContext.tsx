@@ -9,8 +9,8 @@ interface AuthContextValue {
   onboardingDone: boolean | null;
   /** False until the first hydration attempt completes, so consumers can tell "unknown" from "logged out". */
   authResolved: boolean;
-  register: (email: string, password: string) => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string, turnstileToken: string) => Promise<void>;
+  login: (email: string, password: string, turnstileToken: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -45,14 +45,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => { cancelled = true; };
   }, []);
 
-  const register = async (email: string, password: string) => {
-    const session = await authService.register(email, password);
+  const register = async (email: string, password: string, turnstileToken: string) => {
+    const session = await authService.register(email, password, turnstileToken);
     setUser(session.user);
     setOnboardingDone(session.onboardingDone);
   };
 
-  const login = async (email: string, password: string) => {
-    const session = await authService.login(email, password);
+  const login = async (email: string, password: string, turnstileToken: string) => {
+    const session = await authService.login(email, password, turnstileToken);
     setUser(session.user);
     setOnboardingDone(session.onboardingDone);
   };

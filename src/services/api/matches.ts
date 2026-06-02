@@ -23,6 +23,8 @@ export interface ApiMatchListItem {
   matched_at: number | null;
   xp: number;
   level: number;
+  /** Server-computed legacy compatibility score (0-100). Orders the list + drives the "% match". */
+  compat_score: number;
   partner: ApiMatchPartner | null;
   last_message: ApiMatchLastMessage | null;
 }
@@ -31,23 +33,50 @@ export interface ApiMatchListResponse {
   matches: ApiMatchListItem[];
 }
 
-export interface ApiLikeResponse {
-  match: { id: string; status: 'pending' | 'matched' };
+export interface ApiCompatRadarEntry {
+  subject: string;
+  value: number;
+  fullMark: number;
 }
 
-export async function likeUser(targetUserId: string): Promise<ApiLikeResponse> {
-  return apiFetch<ApiLikeResponse>('/matches/like', {
-    method: 'POST',
-    body: { userId: targetUserId },
-  });
+export interface ApiMatchDetailPartnerPhoto {
+  id: string;
+  position: number;
+  url: string;
 }
 
-export async function passUser(targetUserId: string): Promise<void> {
-  await apiFetch('/matches/pass', { method: 'POST', body: { userId: targetUserId } });
+export interface ApiMatchDetail {
+  match: {
+    id: string;
+    status: ApiMatchStatus;
+    matched_at: number | null;
+    xp: number;
+    level: number;
+    compat_score: number;
+    /** The 5 radar categories, computed server-side from decrypted answers. */
+    compat_radar: ApiCompatRadarEntry[];
+  };
+  partner: {
+    user_id: string;
+    display_name: string;
+    age: number;
+    gender: string;
+    bio: string;
+    city: string | null;
+    fact_1: string;
+    fact_2: string;
+    fact_3: string;
+    last_seen_at: number | null;
+    photos: ApiMatchDetailPartnerPhoto[];
+  } | null;
 }
 
 export async function listMatches(): Promise<ApiMatchListResponse> {
   return apiFetch<ApiMatchListResponse>('/matches');
+}
+
+export async function getMatch(matchId: string): Promise<ApiMatchDetail> {
+  return apiFetch<ApiMatchDetail>(`/matches/${matchId}`);
 }
 
 export async function unmatchMatch(matchId: string): Promise<void> {
